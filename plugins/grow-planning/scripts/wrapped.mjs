@@ -115,7 +115,8 @@ async function readContent(folder, { stories, includesMessages }) {
     const wrapped = await readJson(join(folder, YEAR_FILE), 'Run wrapped.mjs fetch first.')
     return {
         wrapped,
-        stories: await checkedStories(stories, wrapped),
+        // Privacy mode hides stories, so they are not read and their words stay out of the file.
+        stories: wrapped.privacyMode ? [] : await checkedStories(stories, wrapped),
         messageFiles: includesMessages ? await readMessageTimes(folder) : [],
     }
 }
@@ -124,8 +125,7 @@ async function buildPage(folder, additions) {
     const { wrapped, stories, messageFiles } = await readContent(folder, additions)
     const content = {
         wrapped,
-        // Privacy mode hides stories, so their words stay out of the file too.
-        stories: wrapped.privacyMode ? [] : stories,
+        stories,
         messageTimes: messageFiles.map(({ times }) => times),
     }
     const page = await readFile(new URL(PAGE_FILE, assets), 'utf8')

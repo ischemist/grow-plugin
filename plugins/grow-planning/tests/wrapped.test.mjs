@@ -212,6 +212,7 @@ void test('check fills in the numbers of a story, or says what to change', async
     const privatePages = await run(['check', '--stories', stories])
     assert.ok(privatePages.length > 0)
     assert.doesNotMatch(JSON.stringify(privatePages), /All in|Thesis/)
+    await write('.local/share/grow-planning/wrapped-2026/year.json', YEAR)
     await write('stories.json', [{ ...STORY, layout: 'pie', body: '{hours:Garden}' }])
     await assert.rejects(run(['check', '--stories', stories]), /layout must be one of weeks, lanes/)
 })
@@ -235,6 +236,8 @@ void test('build makes one page in which a title stays text', async (t) => {
     assert.doesNotMatch(html, /<script>alert/)
     // A page built in privacy mode does not carry the words of its stories.
     await write('.local/share/grow-planning/wrapped-2026/year.json', { ...YEAR, privacyMode: true })
+    // Hidden names no longer match its projects, which must not stop the build.
+    await write('stories.json', [{ ...STORY, groups: [{ name: 'Thesis', match: { projects: ['Gone'] } }] }])
     assert.equal((await run(['build', '--stories', stories])).stories, 0)
     assert.doesNotMatch(await readFile(result.saved, 'utf8'), /The thesis took January/)
     // Its own policy refuses every request.
