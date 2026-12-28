@@ -128,8 +128,10 @@ void test('messages keeps the times a person wrote, and nothing else', async (t)
         claude('2026-03-02T10:00:06Z', { type: 'assistant' }),
         claude('2024-03-02T10:00:00Z'),
     ]
+    // Kept, as it may be 2026 where the person was, but not counted as this year's here.
+    const nextYear = [claude('2027-01-01T18:00:00Z')]
     const lines = (items) => items.map((item) => JSON.stringify(item)).join('\n')
-    await write('.claude/projects/one/a.jsonl', `null\n${lines([...typed, ...notTyped])}\n{"type":"us`)
+    await write('.claude/projects/one/a.jsonl', `null\n${lines([...typed, ...notTyped, ...nextYear])}\n{"type":"us`)
     // Links are not followed out of the log folder, whole or broken.
     const outside = await write('elsewhere.jsonl', lines([claude('2026-03-06T10:00:00Z')]))
     await symlink(outside, join(home, '.claude/projects/one/link.jsonl'))
@@ -173,6 +175,7 @@ void test('messages keeps the times a person wrote, and nothing else', async (t)
     assert.deepEqual(JSON.parse(await readFile(result.saved, 'utf8')), [
         [minute('2026-03-01T10:01:00Z'), 2],
         [minute('2026-03-01T10:15:00Z'), 3],
+        [minute('2027-01-01T18:00:00Z'), 1],
     ])
     assert.equal((await stat(result.saved)).mode & 0o777, 0o600)
     assert.equal(dirname(result.saved), folder)
@@ -209,6 +212,7 @@ void test('build makes one page in which a title stays text', async (t) => {
     const { run, write, folder } = await person(t)
     await write('.local/share/grow-planning/wrapped-2026/year.json', YEAR)
     await write('.local/share/grow-planning/wrapped-2026/messages-desk.json', [[29_000_000, 2]])
+    await write('.local/share/grow-planning/wrapped-2026/messages-idle.json', [])
     const stories = await write('stories.json', [STORY])
     assert.equal((await run(['build', '--stories', stories])).computersWithMessages, 0)
     const result = await run(['build', '--stories', stories, '--include-messages'])
@@ -219,7 +223,7 @@ void test('build makes one page in which a title stays text', async (t) => {
     const content = JSON.parse(json)
     assert.deepEqual(content.wrapped, YEAR)
     assert.equal(content.stories[0].title, 'All in')
-    assert.deepEqual(content.messageTimes, [[[29_000_000, 2]]])
+    assert.deepEqual(content.messageTimes, [[[29_000_000, 2]], []])
     assert.doesNotMatch(html, /<script>alert/)
     // Its own policy refuses every request.
     assert.match(html, /default-src 'none'/)

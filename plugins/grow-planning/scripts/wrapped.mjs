@@ -129,7 +129,7 @@ async function buildPage(folder, additions) {
             page.replace('__WRAPPED_CONTENT__', () => json)
         ),
         stories: content.stories.length,
-        computersWithMessages: content.messageTimes.length,
+        computersWithMessages: content.messageTimes.filter((times) => times.length > 0).length,
     }
 }
 

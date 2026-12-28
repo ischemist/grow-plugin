@@ -14,12 +14,12 @@ The packaged script is `../../scripts/wrapped.mjs` relative to this skill direct
 Tell the user, in one message, and wait for a yes:
 
 - You will read every task title and project name they tracked in 2026. Those words go to the model they are talking to, under their own account with that provider. Grow receives nothing back.
-- Optionally, you can also count when they wrote to Claude Code and Codex on this computer. The script reads the session logs but keeps only times: no text, project or session name leaves it. Ask for this separately, and skip it if they do not clearly agree.
+- Optionally, you can also count when they wrote to Claude Code and Codex on this computer. The script reads the session logs but keeps only times: no text, project or session name leaves it. If they want their other computers counted too, name each one: the same script reads the logs there, and only its times are copied here. Ask for this separately, and skip it, or any computer, that they do not clearly agree to.
 
 ## Make it
 
 1. `node "$WRAPPED" fetch` saves the year as `year.json` and prints how much there is. Below 40 tracked hours there is no Wrapped yet. When `fetch` fails, a year saved earlier stays; do not build from it if the user has changed accounts.
-2. If they agreed to the logs, `node "$WRAPPED" messages`. For another computer, run the same command there and copy its `messages-<computer>.json` into the same folder. Then add `--include-messages` to every `check` and `build` below; without it, times saved earlier stay out of the page. Archived Codex sessions count too. The page gains up to three pages about agent use; one that has nothing to say is left out. The count includes any prompt that a tool typed into a session in the user's name, so say so if they run agents that start other agents.
+2. If they agreed to the logs, `node "$WRAPPED" messages`. For another computer they agreed to, run the same command there and copy its `messages-<computer>.json` into the same folder under a name of its own, such as `messages-work.json`: two computers can share a host name, and the second file would replace the first. Then add `--include-messages` to every `check` and `build` below; without it, times saved earlier stay out of the page. Archived Codex sessions count too. The page gains up to three pages about agent use; one that has nothing to say is left out. The count includes any prompt that a tool typed into a session in the user's name, so say so if they run agents that start other agents.
 3. Study `year.json` with a script, not by reading it into the conversation: it can hold thousands of entries. `entries[].task` and `tasks[].project` are positions in the `tasks` and `projects` lists, `day` 0 is 1 January, and `startMinute` is the local minute of that day.
 4. Write three to six stories to `~/.local/share/grow-planning/wrapped-2026/stories.json` (format below), called `STORIES` from here on.
 5. `node "$WRAPPED" check --stories "$STORIES"` lists every problem, or prints what each page will say with its numbers filled in. Read all of it, Grow's own pages included, so that no story repeats one.
@@ -61,20 +61,20 @@ Leave out health, money, relationships, and names of other people unless the use
 ]
 ```
 
-| Field      | Meaning                                                                                                                |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `chapter`  | Up to 24 characters. Give neighbouring stories the same one to group them.                                             |
-| `title`    | Up to 32 characters; the page's name in the progress bar.                                                              |
-| `headline` | Up to 80 characters. The finding itself, not its topic.                                                                |
-| `body`     | Up to 420 characters, two or three short sentences. `**bold**` for the numbers that matter.                            |
-| `layout`   | `weeks`, `lanes`, `before-after` or `quotes`.                                                                          |
-| `groups`   | What the chart highlights. An entry in two groups is drawn in the first, and still counts in the placeholders of both. |
-| `facts`    | Optional groups that only supply numbers for the body.                                                                 |
-| `marker`   | Optional date, no later than today, with a label of up to 40 characters. `before-after` needs one.                     |
+| Field      | Meaning                                                                                                                 |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `chapter`  | Up to 24 characters. Give neighbouring stories the same one to group them.                                              |
+| `title`    | Up to 32 characters; the page's name in the progress bar.                                                               |
+| `headline` | Up to 80 characters. The finding itself, not its topic.                                                                 |
+| `body`     | Up to 420 characters, two or three short sentences. `**bold**` for the numbers that matter.                             |
+| `layout`   | `weeks`, `lanes`, `before-after` or `quotes`.                                                                           |
+| `groups`   | What the chart highlights. An entry in two groups is drawn in the first, and still counts in the placeholders of both.  |
+| `facts`    | Optional groups that only supply numbers for the body.                                                                  |
+| `marker`   | Optional date, no later than today, with a label of up to 40 characters. `before-after` needs one; `quotes` takes none. |
 
 A `match` holds the entries that meet every field given: `projects` (exact names), `titles` (pieces of a title, any case), `from` and `to` (dates in 2026, both included). `titles` matches inside words, so `"art"` also finds `"start"`; check what a match holds before you trust its total.
 
-Placeholders name a group or a fact: `{hours:Name}` and `{days:Name}` include their unit, `{sessions:Name}` is a bare number, and `{share:Name}` is a percentage of the year.
+Placeholders name a group or a fact: `{hours:Name}` (minutes when under an hour) and `{days:Name}` include their unit, `{sessions:Name}` is a bare number, and `{share:Name}` is a percentage of the year.
 
 | Layout         | Shows                                                                                        | Groups  |
 | -------------- | -------------------------------------------------------------------------------------------- | ------- |

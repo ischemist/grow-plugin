@@ -97,6 +97,9 @@ async function* messageTimes(folder, isMessage, isForeignSession = () => false) 
     }
 }
 
+/** Messages of 2026 on this computer's calendar; the page itself uses the time zones Grow recorded. */
+const countIn2026 = (times) => times.filter((at) => new Date(at).getFullYear() === 2026).length
+
 /** `[minute, messages]` per quarter hour: the first message's minute since 1970, and how many there were. */
 export function byQuarter(times) {
     const quarters = new Map()
@@ -121,5 +124,9 @@ export async function readAgentMessages(folders = agentLogFolders()) {
     const codex = []
     for (const folder of [folders.codex, folders.archivedCodex])
         for await (const { at } of messageTimes(folder, isCodexMessage, isCodexSubagent)) codex.push(at)
-    return { claude: claude.length, codex: codex.length, quarters: byQuarter([...claude, ...codex]) }
+    return {
+        claude: countIn2026(claude),
+        codex: countIn2026(codex),
+        quarters: byQuarter([...claude, ...codex]),
+    }
 }

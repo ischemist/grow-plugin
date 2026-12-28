@@ -355,6 +355,14 @@ function Te(e) {
 	}
 	return t;
 }
+function U(e, t) {
+	let n = /* @__PURE__ */ new Map();
+	for (let r of e) {
+		let e = t(r), i = n.get(e);
+		i ? i.push(r) : n.set(e, [r]);
+	}
+	return n;
+}
 var Ee = (e) => e >= 1200 || e < 240;
 function De(e, { namesHidden: t }) {
 	let n = e.entries.map((n, r) => {
@@ -365,7 +373,7 @@ function De(e, { namesHidden: t }) {
 			project: i.project,
 			title: t ? "Hidden task" : i.title
 		};
-	}), r = Map.groupBy(n, (e) => e.project), i = e.projects.map((e, n) => {
+	}), r = U(n, (e) => e.project), i = e.projects.map((e, n) => {
 		let i = r.get(n) ?? [];
 		return {
 			...e,
@@ -406,7 +414,7 @@ function Oe(e) {
 	return t;
 }
 function ke(e) {
-	let t = B(e) / 2, n = [...Map.groupBy(e, (e) => e.day)].map(([e, t]) => ({
+	let t = B(e) / 2, n = [...U(e, (e) => e.day)].map(([e, t]) => ({
 		day: e,
 		minutes: B(t)
 	})).sort((e, t) => e.day - t.day), r = {
@@ -615,14 +623,14 @@ function Pe(e) {
 }
 //#endregion
 //#region packages/lenses/src/wrapped/axes.ts
-function U(e, { left: t, width: n }) {
+function W(e, { left: t, width: n }) {
 	let r = n / e;
 	return {
 		dayWidth: r,
 		x: (e) => t + e * r
 	};
 }
-function W(e, { y: n, days: r, frame: a }) {
+function G(e, { y: n, days: r, frame: a }) {
 	let o = t.flatMap((e, t) => i[t] < r ? [{
 		name: e,
 		day: i[t]
@@ -649,26 +657,26 @@ function Fe(e, { base: t, height: n, left: r, right: i }) {
 }
 //#endregion
 //#region packages/lenses/src/wrapped/pages/agents.ts
-var Ie = "#451a03", G = (e) => e.flatMap((e) => e.quarters), K = (e) => {
-	let t = G(e);
+var Ie = "#451a03", K = (e) => e.flatMap((e) => e.quarters), q = (e) => {
+	let t = K(e);
 	return t.filter((e) => e.isTracked).length / t.length;
 };
 function Le(e) {
 	return (t) => {
-		let n = [...Map.groupBy(e, (e) => c(e.day))].filter(([, e]) => G(e).length >= 60);
+		let n = [...U(e, (e) => c(e.day))].filter(([, e]) => K(e).length >= 60);
 		if (n.length < 2) return null;
-		let [r, a] = [n[0], n.at(-1)], o = K(a[1]) - K(r[1]), s = [r, a].map(([e, t]) => ({
+		let [r, a] = [n[0], n.at(-1)], o = q(a[1]) - q(r[1]), s = [r, a].map(([e, t]) => ({
 			name: l(i[e]),
 			firstDay: i[e],
 			length: i[e + 1] - i[e],
 			days: t,
-			share: K(t)
+			share: q(t)
 		})), [u, d] = s;
 		return {
 			id: "off-the-clock",
 			title: "Off the clock",
-			headline: o <= -.1 ? "You stopped tracking the agent work" : o >= .1 ? "You started tracking the agent work" : `${M(1 - K(e))} of your agent work is off the clock`,
-			body: A`Each block is a quarter hour when you wrote to a coding agent: ${k(j(G(u.days).length))} in ${u.name} and ${k(j(G(d.days).length))} in ${d.name}. In ${u.name} ${k(M(u.share))} of them fell inside time you tracked, in ${d.name} ${k(M(d.share))}.`,
+			headline: o <= -.1 ? "You stopped tracking the agent work" : o >= .1 ? "You started tracking the agent work" : `${M(1 - q(e))} of your agent work is off the clock`,
+			body: A`Each block is a quarter hour when you wrote to a coding agent: ${k(j(K(u.days).length))} in ${u.name} and ${k(j(K(d.days).length))} in ${d.name}. In ${u.name} ${k(M(u.share))} of them fell inside time you tracked, in ${d.name} ${k(M(d.share))}.`,
 			legend: [
 				{
 					color: "accent",
@@ -736,7 +744,7 @@ function Re(e) {
 			days: e.filter((e) => c(e.day) === r)
 		})).filter(({ index: e }) => i[e] >= n.entries[0].day && i[e + 1] <= n.completedDays);
 		if (r.length < 3) return null;
-		let a = we(r, ({ tracked: e }) => e), o = V(r.map(({ tracked: e }) => e)), u = V(r.map(({ days: e }) => G(e).length)), d = G(a.days).length;
+		let a = we(r, ({ tracked: e }) => e), o = V(r.map(({ tracked: e }) => e)), u = V(r.map(({ days: e }) => K(e).length)), d = K(a.days).length;
 		if (a.tracked > o * .7 || d < 100 || d < u) return null;
 		let f = l(i[a.index]), p = a.days.reduce((e, t) => e + t.messages, 0);
 		return {
@@ -781,7 +789,7 @@ function Re(e) {
 						height: i,
 						left: 32,
 						right: t.width
-					}), ...W((e) => 32 + s(e) * l, {
+					}), ...G((e) => 32 + s(e) * l, {
 						y: t.height - 8,
 						days: 365,
 						frame: t
@@ -873,7 +881,7 @@ function Be(e) {
 }
 //#endregion
 //#region packages/lenses/src/wrapped/pages/how-you-work.ts
-var q = (e) => v(e) ? 124 : 210, Ve = (e) => {
+var J = (e) => v(e) ? 124 : 210, Ve = (e) => {
 	if (e.projects.length < 3) return null;
 	let [t] = e.projects, n = t.minutes / e.minutes, r = e.projects.slice(0, 12);
 	return {
@@ -883,7 +891,7 @@ var q = (e) => v(e) ? 124 : 210, Ve = (e) => {
 		body: A`You worked on ${k(N(e.projects.length, "project"))}. The biggest, ${t.name}, took ${k(N(t.minutes / 60, "hour"))}, or ${M(n)} of the total. Here ${e.projects.length > 12 ? "are the top 12" : "they are"}, with every session laid end to end.`,
 		legend: [],
 		draw(n) {
-			let i = q(n), a = Math.min(n.height / r.length, 44), o = (n.width - i - 48) / t.minutes, s = T();
+			let i = J(n), a = Math.min(n.height / r.length, 44), o = (n.width - i - 48) / t.minutes, s = T();
 			return {
 				marks: e.entries.map((t) => {
 					if (t.project >= r.length) return null;
@@ -925,7 +933,7 @@ var q = (e) => v(e) ? 124 : 210, Ve = (e) => {
 		body: A`You started ${t.length} projects this year that got at least 8 hours. The typical one packed ${k(`half its hours into ${N(n, "day")}`)}. ${i.project.name} ran for ${N(r(i.project), "day")}, but half its time landed in ${k(z(i.half))}. Each project’s densest stretch is in colour.`,
 		legend: [],
 		draw(t) {
-			let n = q(t), r = v(t) ? 34 : 62, i = (t.height - 20) / a.length, { x: o, dayWidth: s } = U(e.days, {
+			let n = J(t), r = v(t) ? 34 : 62, i = (t.height - 20) / a.length, { x: o, dayWidth: s } = W(e.days, {
 				left: n,
 				width: t.width - n - r
 			}), c = new Map(a.map(({ project: e }, t) => [e.index, t])), l = T(), u = 0;
@@ -947,7 +955,7 @@ var q = (e) => v(e) ? 124 : 210, Ve = (e) => {
 						color: e.day >= r.first && e.day <= r.last ? n.color : "quiet"
 					};
 				}),
-				under: [...W(o, {
+				under: [...G(o, {
 					y: 8,
 					days: e.days,
 					frame: t
@@ -982,7 +990,7 @@ var q = (e) => v(e) ? 124 : 210, Ve = (e) => {
 		body: A`${d(t)} ${l(t)}: first session at ${k(I(r[0].startMinute))}, last one done around ${I(i)}, ${k(P(n))} tracked in ${N(r.length, "piece")}. Below it is every other day you tracked, longest first. A typical one had ${k(P(a))}.`,
 		legend: [],
 		draw(c) {
-			let l = q(c), u = Math.min(v(c) ? 20 : 22, c.height * .6 / s.length), d = 16 + s.length * u, f = Math.floor(r[0].startMinute / 60), p = Math.max(24, Math.ceil(i / 60)), m = (e) => l + (e - f * 60) / ((p - f) * 60) * (c.width - l), h = d + 34, g = c.height - 4, _ = c.width / o.length, x = (e) => e / n * (g - h), S = new Map(o.map(([e], t) => [e, t])), C = T(), E = o.length / 2 * _, D = v(c) ? 6 : 3, ee = Array.from({ length: 9 }, (e, t) => t * D).filter((e) => e >= f && e <= p);
+			let l = J(c), u = Math.min(v(c) ? 20 : 22, c.height * .6 / s.length), d = 16 + s.length * u, f = Math.floor(r[0].startMinute / 60), p = Math.max(24, Math.ceil(i / 60)), m = (e) => l + (e - f * 60) / ((p - f) * 60) * (c.width - l), h = d + 34, g = c.height - 4, _ = c.width / o.length, x = (e) => e / n * (g - h), S = new Map(o.map(([e], t) => [e, t])), C = T(), E = o.length / 2 * _, D = v(c) ? 6 : 3, ee = Array.from({ length: 9 }, (e, t) => t * D).filter((e) => e >= f && e <= p);
 			return {
 				marks: e.entries.map((n) => {
 					if (n.day === t) return {
@@ -1089,7 +1097,7 @@ var q = (e) => v(e) ? 124 : 210, Ve = (e) => {
 			};
 		}
 	};
-}, J = [
+}, Y = [
 	{
 		days: 1,
 		label: "Under 24h",
@@ -1140,7 +1148,7 @@ var q = (e) => v(e) ? 124 : 210, Ve = (e) => {
 		label: "1 month+",
 		short: "1m+"
 	}
-], Y = J.length - 1, Ge = [
+], X = Y.length - 1, Ge = [
 	Ve,
 	He,
 	Ue,
@@ -1149,16 +1157,16 @@ var q = (e) => v(e) ? 124 : 210, Ve = (e) => {
 		let t = /* @__PURE__ */ new Map(), n = /* @__PURE__ */ new Set();
 		for (let r of e.entries) {
 			let i = e.tasks[r.task].hoursToFinish;
-			i === null || n.has(r.task) || (n.add(r.task), t.set(r.index, J.findIndex(({ days: e }) => i / 24 < e)));
+			i === null || n.has(r.task) || (n.add(r.task), t.set(r.index, Y.findIndex(({ days: e }) => i / 24 < e)));
 		}
 		let r = t.size;
 		if (r < 30) return null;
-		let i = J.map((e, n) => [...t.values()].filter((e) => e === n).length), a = i[0] / r;
+		let i = Y.map((e, n) => [...t.values()].filter((e) => e === n).length), a = i[0] / r;
 		return {
 			id: "within-a-day",
 			title: "Within a day",
 			headline: a >= .6 ? "If you write it down, it’s done within a day" : a >= .4 ? "Half of what you write down is done within a day" : "You let tasks sit for a while",
-			body: A`You tracked and finished ${k(N(r, "task"))}, and ${k(j(i[0]))} of them (${M(a)}) were done within 24 hours of being created. ${i[Y] > 0 ? A`Another ${k(j(i[Y]))} waited a month or more.` : "None waited a month."} Each mark is one task.`,
+			body: A`You tracked and finished ${k(N(r, "task"))}, and ${k(j(i[0]))} of them (${M(a)}) were done within 24 hours of being created. ${i[X] > 0 ? A`Another ${k(j(i[X]))} waited a month or more.` : "None waited a month."} Each mark is one task.`,
 			legend: [
 				{
 					color: "accent",
@@ -1167,21 +1175,21 @@ var q = (e) => v(e) ? 124 : 210, Ve = (e) => {
 				},
 				{
 					color: "accentSoft",
-					value: j(r - i[0] - i[Y]),
+					value: j(r - i[0] - i[X]),
 					label: "later"
 				},
-				...i[Y] > 0 ? [{
+				...i[X] > 0 ? [{
 					color: "purple",
-					value: j(i[Y]),
+					value: j(i[X]),
 					label: "a month or more"
 				}] : []
 			],
 			draw(n) {
-				let r = n.height - 22, a = n.width / J.length, { pitch: o, perRow: s } = E({
+				let r = n.height - 22, a = n.width / Y.length, { pitch: o, perRow: s } = E({
 					tallest: Math.max(...i),
 					width: a - 6,
 					height: r - 18
-				}), c = (a - s * o) / 2, l = T(), u = (e) => e === 0 ? "accent" : e === Y ? "purple" : "accentSoft";
+				}), c = (a - s * o) / 2, l = T(), u = (e) => e === 0 ? "accent" : e === X ? "purple" : "accentSoft";
 				return {
 					marks: e.entries.map((e) => {
 						let n = t.get(e.index);
@@ -1195,7 +1203,7 @@ var q = (e) => v(e) ? 124 : 210, Ve = (e) => {
 							color: u(n)
 						};
 					}),
-					under: [b(r + 1, 0, n.width), ...J.flatMap(({ label: e, short: t }, c) => {
+					under: [b(r + 1, 0, n.width), ...Y.flatMap(({ label: e, short: t }, c) => {
 						let l = c === 0 ? {
 							color: "accentText",
 							weight: 600
@@ -1233,7 +1241,7 @@ var q = (e) => v(e) ? 124 : 210, Ve = (e) => {
 				label: "before 8 pm"
 			}],
 			draw(t) {
-				let i = q(t), a = t.width - i - 36, o = Math.min((t.height - 18) / n.length, 56), s = 18 + n.length * o, c = (e) => i + g(e) / 1440 * a, l = new Map(n.map(({ project: e }, t) => [e.index, t]));
+				let i = J(t), a = t.width - i - 36, o = Math.min((t.height - 18) / n.length, 56), s = 18 + n.length * o, c = (e) => i + g(e) / 1440 * a, l = new Map(n.map(({ project: e }, t) => [e.index, t]));
 				return {
 					marks: e.entries.map((t) => {
 						let n = l.get(t.project);
@@ -1379,7 +1387,7 @@ function qe(e) {
 var Je = (e, [t, n], [r, i], a = 24) => Array.from({ length: a + 1 }, (o, s) => {
 	let c = (r + (i - r) * s / a) * Math.PI / 180;
 	return [e[0] + t * Math.cos(c), e[1] + n * Math.sin(c)];
-}), Ye = 1, Xe = 1.42, X = 1.1, Ze = .15, Qe = {
+}), Ye = 1, Xe = 1.42, Ze = 1.1, Qe = .15, $e = {
 	0: [Je([.5, .71], [.35, .56], [0, 360], 40)],
 	2: [[
 		...Je([.5, .5], [.35, .35], [-172, 38]),
@@ -1393,23 +1401,23 @@ var Je = (e, [t, n], [r, i], a = 24) => Array.from({ length: a + 1 }, (o, s) => 
 		[.15, .88]
 	]]
 };
-function $e([e, t], n) {
+function et([e, t], n) {
 	return n.slice(1).some(([r, i], a) => {
 		let [o, s] = n[a], c = r - o, l = i - s, u = ((e - o) * c + (t - s) * l) / (c ** 2 + l ** 2), d = Math.max(0, Math.min(1, u));
-		return Math.hypot(e - o - d * c, t - s - d * l) <= Ze;
+		return Math.hypot(e - o - d * c, t - s - d * l) <= Qe;
 	});
 }
-function et(e, t) {
+function tt(e, t) {
 	let n = v(t) ? [[2, 0], [2, 6]] : [[
 		2,
 		0,
 		2,
 		6
-	]], r = 1.5799999999999998, i = n[0].length * X - (X - Ye), a = n.length * r - (r - Xe), o = Math.min(t.width * .98 / i, t.height * .98 / a), s = (t.width - i * o) / 2, c = (t.height - a * o) / 2, l = (e, t) => {
-		let i = n[Math.floor((t - c) / o / r)]?.[Math.floor((e - s) / o / X)];
+	]], r = 1.5799999999999998, i = n[0].length * Ze - (Ze - Ye), a = n.length * r - (r - Xe), o = Math.min(t.width * .98 / i, t.height * .98 / a), s = (t.width - i * o) / 2, c = (t.height - a * o) / 2, l = (e, t) => {
+		let i = n[Math.floor((t - c) / o / r)]?.[Math.floor((e - s) / o / Ze)];
 		if (i === void 0) return !1;
-		let a = [(e - s) / o % X, (t - c) / o % r];
-		return Qe[i].some((e) => $e(a, e));
+		let a = [(e - s) / o % Ze, (t - c) / o % r];
+		return $e[i].some((e) => et(a, e));
 	}, u = (e) => {
 		let t = [];
 		for (let n = s + e / 2; n < s + i * o; n += e) for (let r = c + e / 2; r < c + a * o; r += e) l(n, r) && t.push([n, r]);
@@ -1440,33 +1448,33 @@ function et(e, t) {
 }
 //#endregion
 //#region packages/lenses/src/wrapped/pages/the-year.ts
-var tt = 1440, nt = (e) => ({
+var nt = 1440, rt = (e) => ({
 	id: "year",
 	title: "2026",
 	headline: `${j(e.entries.length)} pieces of your year`,
 	body: A`Each mark is one time entry you tracked: ${k(N(e.minutes / 60, "hour"))} on ${k(`${e.minutesByDay.size} of ${e.days} days`)}. The same marks rearrange on every page, and you can tap any of them.`,
 	legend: qe(e),
 	draw: (t) => ({
-		marks: et(e.entries.length, t).map((t, n) => ({
+		marks: tt(e.entries.length, t).map((t, n) => ({
 			...t,
 			color: e.entries[n].kind
 		})),
 		under: [],
 		over: []
 	})
-}), rt = (e) => e.slice(1).map((t, n) => ({
+}), it = (e) => e.slice(1).map((t, n) => ({
 	first: e[n].last + 1,
 	last: t.first - 1
 }));
-function it(e) {
+function at(e) {
 	let t = {
 		first: e.runs.at(-1).last + 1,
 		last: e.days - 1
-	}, n = H([...rt(e.runs), t], z);
+	}, n = H([...it(e.runs), t], z);
 	return z(n) > 2 ? n : null;
 }
-var at = (e) => {
-	let t = it(e), n = e.runs[0].first, r = n >= 31, i = e.days - n - e.minutesByDay.size;
+var ot = (e) => {
+	let t = at(e), n = e.runs[0].first, r = n >= 31, i = e.days - n - e.minutesByDay.size;
 	return {
 		id: "every-day",
 		title: "Every day",
@@ -1474,10 +1482,10 @@ var at = (e) => {
 		body: A`Left to right is the year, top to bottom is the day. ${t ? A`You tracked nothing from ${k(f(t.first))} to ${k(f(t.last))}, ${z(t)} days in all.` : i === 0 ? A`No day since ${k(f(n))} is empty.` : A`Only ${k(N(i, "day"))} since ${f(n)} ${i === 1 ? "is" : "are"} empty.`}`,
 		legend: qe(e),
 		draw(n) {
-			let { x: r, dayWidth: i } = U(e.days, {
+			let { x: r, dayWidth: i } = W(e.days, {
 				left: 34,
 				width: n.width - 34
-			}), a = (n.height - 26 - 8) / tt, o = [
+			}), a = (n.height - 26 - 8) / nt, o = [
 				0,
 				6,
 				12,
@@ -1487,7 +1495,7 @@ var at = (e) => {
 				let t = 26 + e * 60 * a;
 				return [b(t, 34, n.width), y(L(e), 0, t)];
 			});
-			if (o.push(...W(r, {
+			if (o.push(...G(r, {
 				y: 9,
 				days: e.days,
 				frame: n
@@ -1515,10 +1523,10 @@ var at = (e) => {
 			};
 		}
 	};
-}, ot = (e) => {
+}, st = (e) => {
 	let n = e.longestRun, r = z(n);
 	if (r < 5) return null;
-	let o = (e) => e >= n.first && e <= n.last, c = Math.min(...[...e.minutesByDay].filter(([e]) => o(e)).map(([, e]) => e)), l = n.last >= e.days - 2;
+	let o = (e) => e >= n.first && e <= n.last, c = Math.min(...[...e.minutesByDay].filter(([e]) => o(e)).map(([, e]) => e)), l = n.last >= e.completedDays - 1;
 	return {
 		id: "streak",
 		title: "The streak",
@@ -1570,10 +1578,10 @@ var at = (e) => {
 			};
 		}
 	};
-}, st = (e) => {
+}, ct = (e) => {
 	let { runs: n } = e;
 	if (n.length < 4 || n.length > 60) return null;
-	let r = rt(n), i = r.filter((e) => z(e) < 4).length, a = r.flatMap(Ce), s = a.filter(o).length;
+	let r = it(n), i = r.filter((e) => z(e) < 4).length, a = r.flatMap(Ce), s = a.filter(o).length;
 	return {
 		id: "restarts",
 		title: "Restarts",
@@ -1636,16 +1644,16 @@ var at = (e) => {
 			};
 		}
 	};
-}, ct = 8, lt = [
-	nt,
-	at,
+}, lt = 8, ut = [
+	rt,
 	ot,
 	st,
+	ct,
 	(e) => {
 		let n = Oe(e.entries), r = H(Array.from({ length: 24 }, (e, t) => ({
 			start: t,
-			minutes: Array.from({ length: ct }, (e, r) => n[(t + r) % 24]).reduce((e, t) => e + t, 0)
-		})), ({ minutes: e }) => e), i = r.minutes / e.minutes, a = I(r.start * 60).replace(":00", ""), o = I((r.start + ct) * 60).replace(":00", ""), s = we(e.entries, (e) => g(e.startMinute)), l = H(e.entries, (e) => g(e.startMinute));
+			minutes: Array.from({ length: lt }, (e, r) => n[(t + r) % 24]).reduce((e, t) => e + t, 0)
+		})), ({ minutes: e }) => e), i = r.minutes / e.minutes, a = I(r.start * 60).replace(":00", ""), o = I((r.start + lt) * 60).replace(":00", ""), s = we(e.entries, (e) => g(e.startMinute)), l = H(e.entries, (e) => g(e.startMinute));
 		return {
 			id: "clock",
 			title: "The clock",
@@ -1656,7 +1664,7 @@ var at = (e) => {
 				let i = Math.min(n.height / 2 - 20, n.width / 2 - 26), a = {
 					x: n.width / 2,
 					y: n.height / 2
-				}, o = R(r.start * 60), s = R((r.start + ct) * 60), l = [
+				}, o = R(r.start * 60), s = R((r.start + lt) * 60), l = [
 					{
 						kind: "wedge",
 						...a,
@@ -1760,7 +1768,7 @@ var at = (e) => {
 						height: a,
 						left: 32,
 						right: r.width
-					}), ...W((e) => 32 + e / 7 * o, {
+					}), ...G((e) => 32 + e / 7 * o, {
 						y: r.height - 8,
 						days: 365,
 						frame: r
@@ -1778,8 +1786,8 @@ var at = (e) => {
 ];
 //#endregion
 //#region packages/lenses/src/wrapped/lanes.ts
-function ut(e, t, { frame: n, marker: r }) {
-	let i = v(n) ? 96 : 170, a = r ? 34 : 18, o = Math.min((n.height - a) / t.length, 64), { x: s } = U(e.days, {
+function dt(e, t, { frame: n, marker: r }) {
+	let i = v(n) ? 96 : 170, a = r ? 34 : 18, o = Math.min((n.height - a) / t.length, 64), { x: s } = W(e.days, {
 		left: i,
 		width: n.width - i - 40
 	}), c = v(n) ? 3 : 4, l = e.entries.map(() => null);
@@ -1804,7 +1812,7 @@ function ut(e, t, { frame: n, marker: r }) {
 	return {
 		marks: l,
 		under: [
-			...W(s, {
+			...G(s, {
 				y: r ? 24 : 7,
 				days: e.days,
 				frame: n
@@ -1834,28 +1842,28 @@ function ut(e, t, { frame: n, marker: r }) {
 }
 //#endregion
 //#region packages/lenses/src/wrapped/words.logic.ts
-var dt = /\p{L}[\p{L}'’]{2,}/gu, ft = new Set("the and for with from into onto about after before over under out off per via not but nor than then that this these those there here what when where which who why how\n    all any both each few more most other some such only own same too very can could will would should shall may might must have has had having are was were been being\n    does did doing done its his her their our your you they them she him our ours mine get got make made need needs let try use using set new start finish continue\n    work working task tasks session day week month today tomorrow morning evening night time hour hours minute minutes misc stuff things thing".split(/\s+/)), pt = 60, mt = 1.5, ht = 10;
-function gt(e) {
+var ft = /\p{L}[\p{L}'’]{2,}/gu, pt = new Set("the and for with from into onto about after before over under out off per via not but nor than then that this these those there here what when where which who why how\n    all any both each few more most other some such only own same too very can could will would should shall may might must have has had having are was were been being\n    does did doing done its his her their our your you they them she him our ours mine get got make made need needs let try use using set new start finish continue\n    work working task tasks session day week month today tomorrow morning evening night time hour hours minute minutes misc stuff things thing".split(/\s+/)), mt = 60, ht = 1.5, gt = 10;
+function _t(e) {
 	let t = /* @__PURE__ */ new Map();
-	for (let n of e) for (let e of new Set(n.title.toLocaleLowerCase().match(dt))) ft.has(e) || t.set(e, [...t.get(e) ?? [], n]);
+	for (let n of e) for (let e of new Set(n.title.toLocaleLowerCase().match(ft))) pt.has(e) || t.set(e, [...t.get(e) ?? [], n]);
 	return t;
 }
-function _t({ word: e, entries: t }) {
+function vt({ word: e, entries: t }) {
 	let n = /* @__PURE__ */ new Map();
 	for (let { title: r } of t) {
 		let t = r.toLocaleLowerCase().split(/[^\p{L}\p{N}'’]+/u), i = t.indexOf(e);
-		for (let e of [t.slice(i, i + 2), t.slice(Math.max(0, i - 1), i + 1)]) e.length === 2 && e.every((e) => e.length > 2 && !ft.has(e)) && n.set(e.join(" "), (n.get(e.join(" ")) ?? 0) + 1);
+		for (let e of [t.slice(i, i + 2), t.slice(Math.max(0, i - 1), i + 1)]) e.length === 2 && e.every((e) => e.length > 2 && !pt.has(e)) && n.set(e.join(" "), (n.get(e.join(" ")) ?? 0) + 1);
 	}
 	let [r, i] = [...n].sort(([, e], [, t]) => t - e).at(0) ?? ["", 0];
 	return i >= t.length * .8 ? r : e;
 }
-function vt(e) {
+function yt(e) {
 	let t = {
 		start: e[0],
 		held: 0
 	}, n = 0;
 	for (let [r, i] of e.entries()) {
-		for (; n < e.length && e[n] < i + pt;) n++;
+		for (; n < e.length && e[n] < i + mt;) n++;
 		n - r > t.held && (t = {
 			start: i,
 			held: n - r
@@ -1863,33 +1871,33 @@ function vt(e) {
 	}
 	return t;
 }
-function yt(e) {
-	let t = [...gt(e)].filter(([, e]) => e.length >= 8 && new Set(e.map((e) => e.day)).size >= 3).map(([t, n]) => {
-		let r = n.map((e) => e.day), { start: i, held: a } = vt(r), o = e.filter((e) => e.day >= i && e.day < i + pt).length, s = a / n.length / (o / e.length);
+function bt(e) {
+	let t = [..._t(e)].filter(([, e]) => e.length >= 8 && new Set(e.map((e) => e.day)).size >= 3).map(([t, n]) => {
+		let r = n.map((e) => e.day), { start: i, held: a } = yt(r), o = e.filter((e) => e.day >= i && e.day < i + mt).length, s = a / n.length / (o / e.length);
 		return {
 			word: t,
 			entries: n,
 			middle: V(r),
-			strength: s < mt ? 0 : a * Math.log(s)
+			strength: s < ht ? 0 : a * Math.log(s)
 		};
 	}).filter((e) => e.strength > 4).sort((e, t) => t.strength - e.strength || e.word.localeCompare(t.word)), n = [];
 	for (let e of t) {
-		if (n.length === ht) break;
+		if (n.length === gt) break;
 		n.some((t) => {
 			let n = new Set(t.entries);
 			return e.entries.filter((e) => n.has(e)).length > e.entries.length * .5;
 		}) || n.push({
 			...e,
-			word: _t(e)
+			word: vt(e)
 		});
 	}
 	return n.sort((e, t) => e.middle - t.middle);
 }
 //#endregion
 //#region packages/lenses/src/wrapped/pages/your-words.ts
-var bt = (e) => {
+var xt = (e) => {
 	if (e.titlesHidden) return null;
-	let t = yt(e.entries);
+	let t = bt(e.entries);
 	if (t.length < 5) return null;
 	let n = [...t].sort((e, t) => t.strength - e.strength).slice(0, 2).sort((e, t) => e.middle - t.middle), [r, i] = n;
 	return {
@@ -1898,18 +1906,18 @@ var bt = (e) => {
 		headline: l(r.middle) === l(i.middle) ? `${l(r.middle)} was all “${r.word}” and “${i.word}”` : `In ${l(r.middle)} it was “${r.word}”, by ${l(i.middle)} “${i.word}”`,
 		body: A`These words from your task titles belong to one part of the year, in the order you used them. “${r.word}” is in ${k(`${j(r.entries.length)} entries`)}, first on ${f(r.entries[0].day)} and last on ${f(r.entries.at(-1).day)}.`,
 		legend: [],
-		draw: (r) => ut(e, t.map((e) => ({
+		draw: (r) => dt(e, t.map((e) => ({
 			label: e.word,
 			entries: e.entries,
 			value: j(e.entries.length),
 			isEmphasized: n.includes(e)
 		})), { frame: r })
 	};
-}, xt = /\bfinal\b/i, St = [bt, (e) => {
+}, St = /\bfinal\b/i, Ct = [xt, (e) => {
 	if (e.titlesHidden) return null;
-	let t = e.entries.filter((e) => xt.test(e.title)), n = new Set(t.map((e) => e.task));
+	let t = e.entries.filter((e) => St.test(e.title)), n = new Set(t.map((e) => e.task));
 	if (n.size < 5) return null;
-	let r = Map.groupBy(t, (e) => e.day), i = (e) => new Set(e.map((e) => e.task)).size, [a, o] = H([...r], ([, e]) => i(e)), s = i(o), c = t[0];
+	let r = U(t, (e) => e.day), i = (e) => new Set(e.map((e) => e.task)).size, [a, o] = H([...r], ([, e]) => i(e)), s = i(o), c = t[0];
 	return {
 		id: "final",
 		title: "Final",
@@ -1917,7 +1925,7 @@ var bt = (e) => {
 		body: A`They took ${k(N(B(t) / 60, "hour"))}. The first was “${c.title}”, on ${k(f(c.day))}, and it wasn’t the last. ${s > 2 ? A`On ${f(a)} alone you tracked ${k(`${s} final things`)}.` : ""}`,
 		legend: [],
 		draw(n) {
-			let i = n.height - 22, o = v(n) ? 6 : 11, { x: c } = U(e.days, {
+			let i = n.height - 22, o = v(n) ? 6 : 11, { x: c } = W(e.days, {
 				left: 0,
 				width: n.width - o
 			}), l = Math.max(...[...r.values()].map(B)), u = (e) => e / l * (i - 48), d = T(), f = new Set(t), p = c(a) > n.width / 2, m = (e) => p ? c(a) - c(e) : c(e) - c(a), h = Math.min(...[...r].filter(([e]) => m(e) > -o && m(e) < 100).map(([, e]) => i - u(B(e))));
@@ -1935,7 +1943,7 @@ var bt = (e) => {
 				}),
 				under: [
 					b(i + 1, 0, n.width),
-					...W(c, {
+					...G(c, {
 						y: n.height - 8,
 						days: e.days,
 						frame: n
@@ -1951,29 +1959,29 @@ var bt = (e) => {
 			};
 		}
 	};
-}], Ct = [
+}], wt = [
 	"weeks",
 	"lanes",
 	"before-after",
 	"quotes"
-], wt = {
+], Tt = {
 	weeks: 3,
 	lanes: 10,
 	"before-after": 1,
 	quotes: 5
-}, Tt = [
+}, Et = [
 	"accent",
 	"purple",
 	"amber"
-], Et = /\{(hours|sessions|days|share):([^}]+)\}/g;
-function Dt(e, t) {
+], Dt = /\{(hours|sessions|days|share):([^}]+)\}/g;
+function Ot(e, t) {
 	let n = e.from === void 0 ? 0 : _(e.from), r = e.to === void 0 ? 364 : _(e.to);
 	if (n === null || r === null) return [];
 	let i = e.titles?.map((e) => e.toLocaleLowerCase());
 	return t.entries.filter((a) => a.day >= n && a.day <= r && (!e.projects || e.projects.includes(t.projects[a.project].name)) && (!i || i.some((e) => a.title.toLocaleLowerCase().includes(e))));
 }
-var Ot = (e) => typeof e == "object" && !!e && !Array.isArray(e), kt = (e) => Array.isArray(e) && e.length > 0 && e.every((e) => typeof e == "string" && e.length > 0);
-function At(e, t) {
+var kt = (e) => typeof e == "object" && !!e && !Array.isArray(e), At = (e) => Array.isArray(e) && e.length > 0 && e.every((e) => typeof e == "string" && e.length > 0);
+function jt(e, t) {
 	let n = [];
 	if (!Array.isArray(e)) return {
 		ok: !1,
@@ -1986,7 +1994,7 @@ function At(e, t) {
 		for (let i of Object.keys(e)) t.includes(i) || n.push(`${r}.${i} is not a field. Use ${t.join(", ")}.`);
 	}, a = (e, a) => e === void 0 ? [] : Array.isArray(e) ? e.flatMap((e, o) => {
 		let s = `${a}[${o}]`, c = n.length;
-		if (!Ot(e) || !Ot(e.match)) return n.push(`${s} must have a name and a match.`), [];
+		if (!kt(e) || !kt(e.match)) return n.push(`${s} must have a name and a match.`), [];
 		i(e, ["name", "match"], s), i(e.match, [
 			"projects",
 			"titles",
@@ -1994,22 +2002,22 @@ function At(e, t) {
 			"to"
 		], `${s}.match`);
 		let { projects: l, titles: u, from: d, to: f } = e.match;
-		for (let [e, t] of [["projects", l], ["titles", u]]) t !== void 0 && !kt(t) && n.push(`${s}.match.${e} must be a list of text.`);
+		for (let [e, t] of [["projects", l], ["titles", u]]) t !== void 0 && !At(t) && n.push(`${s}.match.${e} must be a list of text.`);
 		for (let [e, t] of [["from", d], ["to", f]]) t !== void 0 && (typeof t != "string" || _(t) === null) && n.push(`${s}.match.${e} must be a date in 2026 such as 2026-06-08.`);
 		let p = {
-			...kt(l) ? { projects: l } : {},
-			...kt(u) ? { titles: u } : {},
+			...At(l) ? { projects: l } : {},
+			...At(u) ? { titles: u } : {},
 			...typeof d == "string" ? { from: d } : {},
 			...typeof f == "string" ? { to: f } : {}
 		};
 		for (let e of p.projects ?? []) t.projects.some((t) => t.name === e) || n.push(`${s}.match.projects: no project is named “${e}”.`);
-		return n.length === c && Dt(p, t).length === 0 && n.push(`${s} matches no entries.`), [{
+		return n.length === c && Ot(p, t).length === 0 && n.push(`${s} matches no entries.`), [{
 			name: r(e, "name", 60, s),
 			match: p
 		}];
 	}) : (n.push(`${a} must be a list.`), []), o = e.flatMap((e, o) => {
 		let s = `stories[${o}]`;
-		if (!Ot(e)) return n.push(`${s} must be an object.`), [];
+		if (!kt(e)) return n.push(`${s} must be an object.`), [];
 		i(e, [
 			"chapter",
 			"title",
@@ -2020,30 +2028,34 @@ function At(e, t) {
 			"facts",
 			"marker"
 		], s);
-		let c = Ct.find((t) => t === e.layout);
-		if (!c) return n.push(`${s}.layout must be one of ${Ct.join(", ")}.`), [];
+		let c = wt.find((t) => t === e.layout);
+		c || n.push(`${s}.layout must be one of ${wt.join(", ")}.`);
 		let l = n.length, u = a(e.groups, `${s}.groups`), d = n.length === l, f = a(e.facts, `${s}.facts`);
-		(u.length < 1 || u.length > wt[c]) && n.push(`${s}.groups: a ${c} story takes 1 to ${wt[c]}.`);
+		c && (u.length < 1 || u.length > Tt[c]) && n.push(`${s}.groups: a ${c} story takes 1 to ${Tt[c]}.`);
 		let p = [...u, ...f].map((e) => e.name);
 		for (let e of new Set(p.filter((e, t) => p.indexOf(e) !== t))) n.push(`${s} has more than one group or fact named “${e}”.`);
-		if (d) for (let [e, r] of Lt(u, t).entries()) r.entries.length === 0 && n.push(`${s}.groups[${e}] draws nothing: earlier groups hold all its entries.`);
+		if (d) for (let [e, r] of Rt(u, t).entries()) r.entries.length === 0 && n.push(`${s}.groups[${e}] draws nothing: earlier groups hold all its entries.`);
 		let m = null;
-		Ot(e.marker) && typeof e.marker.date == "string" && _(e.marker.date) !== null ? (i(e.marker, ["date", "label"], `${s}.marker`), _(e.marker.date) >= t.days && n.push(`${s}.marker is later than the last day of the chart.`), m = {
+		kt(e.marker) && typeof e.marker.date == "string" && _(e.marker.date) !== null ? (i(e.marker, ["date", "label"], `${s}.marker`), _(e.marker.date) >= t.days && n.push(`${s}.marker is later than the last day of the chart.`), m = {
 			date: e.marker.date,
 			label: r(e.marker, "label", 40, `${s}.marker`)
-		}) : e.marker !== void 0 && e.marker !== null && n.push(`${s}.marker needs a date in 2026 and a label.`), c === "before-after" && !m && n.push(`${s}: a before-after story needs a marker.`);
+		}) : e.marker !== void 0 && e.marker !== null && n.push(`${s}.marker needs a date in 2026 and a label.`), c === "before-after" && !m && n.push(`${s}: a before-after story needs a marker.`), c === "quotes" && m && n.push(`${s}: a quotes story has no dates to put a marker on.`);
 		let h = r(e, "body", 420, s);
-		for (let [, , e] of h.matchAll(Et)) [...u, ...f].some((t) => t.name === e) || n.push(`${s}.body counts “${e}”, which is not a group or a fact.`);
-		return h.replace(Et, "").match(/[{}]/) && n.push(`${s}.body has a placeholder that is not hours, sessions, days or share.`), [{
+		for (let [, , e] of h.matchAll(Dt)) [...u, ...f].some((t) => t.name === e) || n.push(`${s}.body counts “${e}”, which is not a group or a fact.`);
+		h.replace(Dt, "").match(/[{}]/) && n.push(`${s}.body has a placeholder that is not hours, sessions, days or share.`);
+		let g = {
 			chapter: r(e, "chapter", 24, s),
 			title: r(e, "title", 32, s),
-			headline: r(e, "headline", 80, s),
+			headline: r(e, "headline", 80, s)
+		};
+		return c ? [{
+			...g,
 			body: h,
 			layout: c,
 			groups: u,
 			facts: f,
 			marker: m
-		}];
+		}] : [];
 	});
 	return n.length > 0 ? {
 		ok: !1,
@@ -2053,23 +2065,26 @@ function At(e, t) {
 		stories: o
 	};
 }
-var jt = {
-	hours: (e) => N(B(e) / 60, "hour"),
+var Mt = {
+	hours: (e) => {
+		let t = B(e);
+		return t < 60 ? P(t) : N(t / 60, "hour");
+	},
 	sessions: (e) => j(e.length),
 	days: (e) => N(new Set(e.map((e) => e.day)).size, "day"),
 	share: (e, t) => M(B(e) / t.minutes)
 };
-function Mt(e, t) {
-	return e.body.replace(Et, (n, r, i) => {
+function Nt(e, t) {
+	return e.body.replace(Dt, (n, r, i) => {
 		let a = [...e.groups, ...e.facts].find((e) => e.name === i);
-		return a ? jt[r](Dt(a.match, t), t) : "";
+		return a ? Mt[r](Ot(a.match, t), t) : "";
 	}).split("**").flatMap((e, t) => A`${t % 2 == 1 ? k(e) : e}`);
 }
-var Nt = (e) => new Map(e.flatMap((e, t) => e.entries.map((e) => [e.index, t])));
-function Pt(e, t, n, r) {
+var Pt = (e) => new Map(e.flatMap((e, t) => e.entries.map((e) => [e.index, t])));
+function Ft(e, t, n, r) {
 	let i = r.height - 22, a = n ? 30 : 14, o = s(364) + 1, c = (r.width - 32) / o, l = T();
 	for (let t of e.entries) l.add(s(t.day), t.minutes);
-	let u = Math.max(...Array.from({ length: o }, (e, t) => l.total(t))), d = Nt(t), f = T(), p = e.entries.map(() => null), m = (e) => d.get(e.index) ?? t.length;
+	let u = Math.max(...Array.from({ length: o }, (e, t) => l.total(t))), d = Pt(t), f = T(), p = e.entries.map(() => null), m = (e) => d.get(e.index) ?? t.length;
 	for (let t of [...e.entries].sort((e, t) => m(e) - m(t) || e.index - t.index)) {
 		let e = t.minutes / u * (i - a), n = d.get(t.index);
 		p[t.index] = {
@@ -2077,7 +2092,7 @@ function Pt(e, t, n, r) {
 			y: i - f.add(s(t.day), e) - e,
 			width: c - 1.5,
 			height: Math.max(e - .4, .5),
-			color: n === void 0 ? "quiet" : Tt[n]
+			color: n === void 0 ? "quiet" : Et[n]
 		};
 	}
 	let h = (e) => 32 + s(e) * c;
@@ -2088,7 +2103,7 @@ function Pt(e, t, n, r) {
 			height: i - a,
 			left: 32,
 			right: r.width
-		}), ...W(h, {
+		}), ...G(h, {
 			y: r.height - 8,
 			days: 365,
 			frame: r
@@ -2100,14 +2115,14 @@ function Pt(e, t, n, r) {
 		})] : []
 	};
 }
-function Ft(e, t, n, r) {
+function It(e, t, n, r) {
 	let i = v(r) ? 14 : 32, o = (r.width - 30 - i) / 2, c = o / 7, l = (r.height - 38 - 6) / 1440, u = (e) => 38 + g(e) * l, d = [{
 		label: `Before ${f(n.day)}`,
 		x: 30,
 		firstWeek: 0,
 		weeks: s(n.day) + 1
 	}, {
-		label: `Since ${f(n.day)}`,
+		label: `Since ${f(n.day)}: ${n.label}`,
 		x: 30 + o + i,
 		firstWeek: s(n.day),
 		weeks: s(e.days - 1) - s(n.day) + 1
@@ -2130,7 +2145,10 @@ function Ft(e, t, n, r) {
 			16,
 			20,
 			24
-		].flatMap((e) => [y(L(e), 0, u(e * 60)), ...d.map((t) => b(u(e * 60), t.x, t.x + o))]), ...d.flatMap((e) => [y(e.label, e.x, 8, {
+		].flatMap((e) => [y(L(e), 0, u(e * 60)), ...d.map((t) => b(u(e * 60), t.x, t.x + o))]), ...d.flatMap((e) => [y(C(e.label, o, r, {
+			weight: 600,
+			size: 12
+		}), e.x, 8, {
 			color: "text",
 			weight: 600
 		}), ...[
@@ -2145,8 +2163,8 @@ function Ft(e, t, n, r) {
 		over: []
 	};
 }
-function It(e, t, n) {
-	let r = n.height / t.length, i = v(n) ? 18 : 28, a = Math.max(...t.map((e) => B(e.entries))), o = (n.width - 150) / Math.max(a, 120), s = Nt(t), c = T();
+function Lt(e, t, n) {
+	let r = n.height / t.length, i = v(n) ? 18 : 28, a = Math.max(...t.map((e) => B(e.entries))), o = (n.width - 150) / Math.max(a, 120), s = Pt(t), c = T();
 	return {
 		marks: e.entries.map((t) => {
 			let n = s.get(t.index);
@@ -2173,10 +2191,10 @@ function It(e, t, n) {
 		over: []
 	};
 }
-function Lt(e, t) {
+function Rt(e, t) {
 	let n = /* @__PURE__ */ new Set();
 	return e.map(({ name: e, match: r }) => {
-		let i = Dt(r, t).filter((e) => !n.has(e));
+		let i = Ot(r, t).filter((e) => !n.has(e));
 		for (let e of i) n.add(e);
 		return {
 			name: e,
@@ -2184,12 +2202,12 @@ function Lt(e, t) {
 		};
 	});
 }
-function Rt(e, { id: t, year: n }) {
-	let r = Lt(e.groups, n), i = e.marker && {
+function zt(e, { id: t, year: n }) {
+	let r = Rt(e.groups, n), i = e.marker && {
 		day: _(e.marker.date),
 		label: e.marker.label
-	}, a = Nt(r), o = n.entries.filter((e) => !a.has(e.index)), s = e.layout === "weeks" ? [...r.map((e, t) => ({
-		color: Tt[t],
+	}, a = Pt(r), o = n.entries.filter((e) => !a.has(e.index)), s = e.layout === "weeks" ? [...r.map((e, t) => ({
+		color: Et[t],
 		value: `${F(B(e.entries))}h`,
 		label: e.name
 	})), {
@@ -2206,14 +2224,14 @@ function Rt(e, { id: t, year: n }) {
 		chapter: e.chapter,
 		title: e.title,
 		headline: e.headline,
-		body: Mt(e, n),
+		body: Nt(e, n),
 		legend: s,
 		draw: (t) => {
 			switch (e.layout) {
-				case "weeks": return Pt(n, r, i, t);
-				case "before-after": return Ft(n, r[0], i, t);
-				case "quotes": return It(n, r, t);
-				case "lanes": return ut(n, r.map((e, t) => ({
+				case "weeks": return Ft(n, r, i, t);
+				case "before-after": return It(n, r[0], i, t);
+				case "quotes": return Lt(n, r, t);
+				case "lanes": return dt(n, r.map((e, t) => ({
 					label: e.name,
 					entries: e.entries,
 					value: `${F(B(e.entries))}h`,
@@ -2228,7 +2246,7 @@ function Rt(e, { id: t, year: n }) {
 }
 //#endregion
 //#region packages/lenses/src/wrapped/pages.logic.ts
-var zt = (e) => ({
+var Bt = (e) => ({
 	id: "card",
 	title: "Your card",
 	headline: "Your year in one picture",
@@ -2239,7 +2257,7 @@ var zt = (e) => ({
 		corner: 16
 	})
 });
-function Bt(e, t) {
+function Vt(e, t) {
 	let n = (t, n) => n.flatMap((n) => {
 		let r = n(e);
 		return r ? [{
@@ -2248,23 +2266,23 @@ function Bt(e, t) {
 		}] : [];
 	});
 	return [
-		...n("The year", lt),
+		...n("The year", ut),
 		...n("How you work", Ge),
-		...n("Your words", St),
-		...(t?.stories ?? []).map((t, n) => Rt(t, {
+		...n("Your words", Ct),
+		...(t?.stories ?? []).map((t, n) => zt(t, {
 			id: `story-${n + 1}`,
 			year: e
 		})),
 		...n("Your agents", Be(t?.messageDays ?? [])),
 		{
-			...zt(e),
+			...Bt(e),
 			chapter: "Your card"
 		}
 	];
 }
 //#endregion
 //#region node_modules/.pnpm/@date-fns+tz@1.4.1/node_modules/@date-fns/tz/tzName/index.js
-function Vt(e, t, n = "long") {
+function Ht(e, t, n = "long") {
 	return new Intl.DateTimeFormat("en-US", {
 		hour: "numeric",
 		timeZone: e,
@@ -2273,22 +2291,22 @@ function Vt(e, t, n = "long") {
 }
 //#endregion
 //#region node_modules/.pnpm/@date-fns+tz@1.4.1/node_modules/@date-fns/tz/tzOffset/index.js
-var Ht = {}, Z = {};
+var Ut = {}, Z = {};
 function Q(e, t) {
 	try {
-		let n = (Ht[e] ||= new Intl.DateTimeFormat("en-US", {
+		let n = (Ut[e] ||= new Intl.DateTimeFormat("en-US", {
 			timeZone: e,
 			timeZoneName: "longOffset"
 		}).format)(t).split("GMT")[1];
-		return n in Z ? Z[n] : Wt(n, n.split(":"));
+		return n in Z ? Z[n] : Gt(n, n.split(":"));
 	} catch {
 		if (e in Z) return Z[e];
-		let t = e?.match(Ut);
-		return t ? Wt(e, t.slice(1)) : NaN;
+		let t = e?.match(Wt);
+		return t ? Gt(e, t.slice(1)) : NaN;
 	}
 }
-var Ut = /([+-]\d\d):?(\d\d)?/;
-function Wt(e, t) {
+var Wt = /([+-]\d\d):?(\d\d)?/;
+function Gt(e, t) {
 	let n = +(t[0] || 0), r = +(t[1] || 0), i = (t[2] || 0) / 60;
 	return Z[e] = n * 60 + r > 0 ? n * 60 + r + i : n * 60 - r - i;
 }
@@ -2296,7 +2314,7 @@ function Wt(e, t) {
 //#region node_modules/.pnpm/@date-fns+tz@1.4.1/node_modules/@date-fns/tz/date/mini.js
 var $ = class e extends Date {
 	constructor(...e) {
-		super(), e.length > 1 && typeof e[e.length - 1] == "string" && (this.timeZone = e.pop()), this.internal = /* @__PURE__ */ new Date(), isNaN(Q(this.timeZone, this)) ? this.setTime(NaN) : e.length ? typeof e[0] == "number" && (e.length === 1 || e.length === 2 && typeof e[1] != "number") ? this.setTime(e[0]) : typeof e[0] == "string" ? this.setTime(+new Date(e[0])) : e[0] instanceof Date ? this.setTime(+e[0]) : (this.setTime(+new Date(...e)), Jt(this, NaN), Kt(this)) : this.setTime(Date.now());
+		super(), e.length > 1 && typeof e[e.length - 1] == "string" && (this.timeZone = e.pop()), this.internal = /* @__PURE__ */ new Date(), isNaN(Q(this.timeZone, this)) ? this.setTime(NaN) : e.length ? typeof e[0] == "number" && (e.length === 1 || e.length === 2 && typeof e[1] != "number") ? this.setTime(e[0]) : typeof e[0] == "string" ? this.setTime(+new Date(e[0])) : e[0] instanceof Date ? this.setTime(+e[0]) : (this.setTime(+new Date(...e)), Yt(this, NaN), qt(this)) : this.setTime(Date.now());
 	}
 	static tz(t, ...n) {
 		return n.length ? new e(...n, t) : new e(Date.now(), t);
@@ -2309,30 +2327,30 @@ var $ = class e extends Date {
 		return e > 0 ? Math.floor(e) : Math.ceil(e);
 	}
 	setTime(e) {
-		return Date.prototype.setTime.apply(this, arguments), Kt(this), +this;
+		return Date.prototype.setTime.apply(this, arguments), qt(this), +this;
 	}
 	[Symbol.for("constructDateFrom")](t) {
 		return new e(+new Date(t), this.timeZone);
 	}
-}, Gt = /^(get|set)(?!UTC)/;
+}, Kt = /^(get|set)(?!UTC)/;
 Object.getOwnPropertyNames(Date.prototype).forEach((e) => {
-	if (!Gt.test(e)) return;
-	let t = e.replace(Gt, "$1UTC");
+	if (!Kt.test(e)) return;
+	let t = e.replace(Kt, "$1UTC");
 	$.prototype[t] && (e.startsWith("get") ? $.prototype[e] = function() {
 		return this.internal[t]();
 	} : ($.prototype[e] = function() {
-		return Date.prototype[t].apply(this.internal, arguments), qt(this), +this;
+		return Date.prototype[t].apply(this.internal, arguments), Jt(this), +this;
 	}, $.prototype[t] = function() {
-		return Date.prototype[t].apply(this, arguments), Kt(this), +this;
+		return Date.prototype[t].apply(this, arguments), qt(this), +this;
 	}));
 });
-function Kt(e) {
+function qt(e) {
 	e.internal.setTime(+e), e.internal.setUTCSeconds(e.internal.getUTCSeconds() - Math.round(-Q(e.timeZone, e) * 60));
 }
-function qt(e) {
-	Date.prototype.setFullYear.call(e, e.internal.getUTCFullYear(), e.internal.getUTCMonth(), e.internal.getUTCDate()), Date.prototype.setHours.call(e, e.internal.getUTCHours(), e.internal.getUTCMinutes(), e.internal.getUTCSeconds(), e.internal.getUTCMilliseconds()), Jt(e);
-}
 function Jt(e) {
+	Date.prototype.setFullYear.call(e, e.internal.getUTCFullYear(), e.internal.getUTCMonth(), e.internal.getUTCDate()), Date.prototype.setHours.call(e, e.internal.getUTCHours(), e.internal.getUTCMinutes(), e.internal.getUTCSeconds(), e.internal.getUTCMilliseconds()), Yt(e);
+}
+function Yt(e) {
 	let t = Q(e.timeZone, e), n = t > 0 ? Math.floor(t) : Math.ceil(t), r = /* @__PURE__ */ new Date(+e);
 	r.setUTCHours(r.getUTCHours() - 1);
 	let i = -(/* @__PURE__ */ new Date(+e)).getTimezoneOffset(), a = i - -(/* @__PURE__ */ new Date(+r)).getTimezoneOffset(), o = Date.prototype.getHours.apply(e) !== e.internal.getUTCHours();
@@ -2352,7 +2370,7 @@ function Jt(e) {
 }
 //#endregion
 //#region node_modules/.pnpm/@date-fns+tz@1.4.1/node_modules/@date-fns/tz/date/index.js
-var Yt = class e extends $ {
+var Xt = class e extends $ {
 	static tz(t, ...n) {
 		return n.length ? new e(...n, t) : new e(Date.now(), t);
 	}
@@ -2369,7 +2387,7 @@ var Yt = class e extends $ {
 	}
 	toTimeString() {
 		let e = this.internal.toUTCString().split(" ")[4], [t, n, r] = this.tzComponents();
-		return `${e} GMT${t}${n}${r} (${Vt(this.timeZone, this)})`;
+		return `${e} GMT${t}${n}${r} (${Ht(this.timeZone, this)})`;
 	}
 	toLocaleString(e, t) {
 		return Date.prototype.toLocaleString.call(this, e, {
@@ -2406,8 +2424,8 @@ var Yt = class e extends $ {
 };
 //#endregion
 //#region packages/lenses/src/chronos/date.ts
-function Xt(e, t) {
-	return new Yt(typeof e == "string" ? e : e.toISOString(), t);
+function Zt(e, t) {
+	return new Xt(typeof e == "string" ? e : e.toISOString(), t);
 }
 (/* @__PURE__ */ e(((e, t) => {
 	function n(e) {
@@ -2419,8 +2437,8 @@ function Xt(e, t) {
 })))();
 //#endregion
 //#region packages/lenses/src/wrapped/messages.logic.ts
-var Zt = 6e4;
-function Qt(e, { timeZones: t, entries: n }) {
+var Qt = 6e4;
+function $t(e, { timeZones: t, entries: n }) {
 	let r = /* @__PURE__ */ new Map();
 	for (let [t, n] of e.flat()) {
 		let e = Math.floor(t / 15), i = r.get(e);
@@ -2431,7 +2449,7 @@ function Qt(e, { timeZones: t, entries: n }) {
 	}
 	let i = /* @__PURE__ */ new Map();
 	for (let { minute: e, messages: a } of [...r.values()].sort((e, t) => e.minute - t.minute)) {
-		let { day: r, minuteOfDay: o } = $t(e, t);
+		let { day: r, minuteOfDay: o } = en(e, t);
 		if (r < 0 || r > 364) continue;
 		let s = i.get(r) ?? {
 			messages: 0,
@@ -2447,8 +2465,8 @@ function Qt(e, { timeZones: t, entries: n }) {
 		...t
 	})).sort((e, t) => e.day - t.day);
 }
-function $t(e, t) {
-	let n = t.findLast(({ startedAt: t }) => t <= e) ?? t[0], r = Xt(/* @__PURE__ */ new Date(e * Zt), n.timeZone);
+function en(e, t) {
+	let n = t.findLast(({ startedAt: t }) => t <= e) ?? t[0], r = Zt(/* @__PURE__ */ new Date(e * Qt), n.timeZone);
 	return {
 		day: (Date.UTC(r.getFullYear(), r.getMonth(), r.getDate()) - Date.UTC(2026, 0, 1)) / 864e5,
 		minuteOfDay: r.getHours() * 60 + r.getMinutes()
@@ -2456,12 +2474,12 @@ function $t(e, t) {
 }
 //#endregion
 //#region tooling/wrapped/stories.ts
-var en = (e, t) => At(e, De(t, { namesHidden: !1 }));
-function tn(e, { stories: t, messageTimes: n }) {
+var tn = (e, t) => jt(e, De(t, { namesHidden: !1 }));
+function nn(e, { stories: t, messageTimes: n }) {
 	let r = De(e, { namesHidden: !1 });
-	return Bt(r, {
+	return Vt(r, {
 		stories: t,
-		messageDays: Qt(n, r)
+		messageDays: $t(n, r)
 	}).map((e) => ({
 		chapter: e.chapter,
 		title: e.title,
@@ -2470,4 +2488,4 @@ function tn(e, { stories: t, messageTimes: n }) {
 	}));
 }
 //#endregion
-export { tn as pageTexts, en as readStories };
+export { nn as pageTexts, tn as readStories };
