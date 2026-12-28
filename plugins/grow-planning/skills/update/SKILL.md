@@ -24,9 +24,9 @@ codex plugin marketplace list --json
 codex plugin list --marketplace grow --json
 ```
 
-Inspect the configured `grow` marketplace source and the installed `grow-planning@grow` entry. Record its version, enabled state, and installed source before updating. This package's public Git source is `https://github.com/anmorgunov/grow-plugin` (equivalent Git URLs may end in `.git` or use SSH). Honor its configured ref; do not switch branches to obtain an unpublished version.
+Inspect the configured `grow` marketplace source and the installed `grow-planning@grow` entry. Record its version, enabled state, and installed source before updating. This package's public Git source is `https://github.com/ischemist/grow-plugin` (equivalent Git URLs may end in `.git` or use SSH). It moved from `anmorgunov/grow-plugin`, which GitHub redirects, so an installation from that address is the same source and needs no change. Honor its configured ref; do not switch branches to obtain an unpublished version.
 
-If `grow` is missing, points to a local checkout, or points to a different repository, stop and explain that the public Git refresh is unavailable for that configuration. Offer the [repository installation instructions](https://github.com/anmorgunov/grow-plugin#install) or ask which source the user intends to use. Do not remove or replace a marketplace automatically. If the plugin is not installed, explain that installing it is a separate action and offer those instructions.
+If `grow` is missing, points to a local checkout, or points to a different repository, stop and explain that the public Git refresh is unavailable for that configuration. Offer the [repository installation instructions](https://github.com/ischemist/grow-plugin#install) or ask which source the user intends to use. Do not remove or replace a marketplace automatically. If the plugin is not installed, explain that installing it is a separate action and offer those instructions.
 
 ### Refresh and verify the installed package
 
@@ -64,7 +64,7 @@ claude plugin marketplace list --json
 claude plugin list --json
 ```
 
-Inspect the configured `grow` marketplace source and the installed `grow-planning@grow` entry. Record its version, scope, enabled state, and `installPath` before updating. The public source is the GitHub repository `anmorgunov/grow-plugin`. A `directory` source is a local checkout: stop and explain that the public refresh does not apply to a local checkout. If `grow` is missing or points to a different repository, or the plugin is not installed, stop and offer the [repository installation instructions](https://github.com/anmorgunov/grow-plugin#install). Do not remove or replace a marketplace automatically.
+Inspect the configured `grow` marketplace source and the installed `grow-planning@grow` entry. Record its version, scope, enabled state, and `installPath` before updating. The public source is the GitHub repository `ischemist/grow-plugin`, or its former address `anmorgunov/grow-plugin`. A `directory` source is a local checkout: stop and explain that the public refresh does not apply to a local checkout. If `grow` is missing or points to a different repository, or the plugin is not installed, stop and offer the [repository installation instructions](https://github.com/ischemist/grow-plugin#install). Do not remove or replace a marketplace automatically.
 
 ### Refresh and verify the installed package
 
@@ -74,7 +74,7 @@ claude plugin update grow-planning@grow --scope SCOPE --json
 claude plugin list --json
 ```
 
-Use the scope recorded from the installed entry. Keep the marketplace name explicit: omitting `grow` refreshes every configured marketplace. Inspect the command output, not only its exit code, and stop on failure with the actual error. Verify the new entry's `version` and read `.claude-plugin/plugin.json` under its `installPath`. Confirm the enabled state is preserved; do not enable a disabled plugin. If the refreshed marketplace has no newer version, report that the installed version is unchanged.
+If the local help does not list `--json` for a command, run it without. Use the scope recorded from the installed entry. Keep the marketplace name explicit: omitting `grow` refreshes every configured marketplace. Inspect the command output, not only its exit code, and stop on failure with the actual error. Verify the new entry's `version` and read `.claude-plugin/plugin.json` under its `installPath`. Confirm the enabled state is preserved; do not enable a disabled plugin. If the refreshed marketplace has no newer version, report that the installed version is unchanged.
 
 ### Resume in Claude Code
 
@@ -90,4 +90,4 @@ node /absolute/path/to/newly/installed/grow.mjs capabilities
 
 Resolve `scripts/grow.mjs` from the verified installed package, not the old skill location. Pass no connection or port override: this preserves the selected connection. This is a normal authenticated read; the client uses its existing Keychain credential internally. Report unavailable permissions, missing/expired credentials, or a server that lacks a requested operation separately from the package update. Never switch to production or enlarge grants to make the check pass. A successful package update alone does not prove that a separately deployed Grow API supports a new operation.
 
-An older installed plugin may not contain this skill. The user can give their agent `https://github.com/anmorgunov/grow-plugin` and ask it to follow the README's native update instructions.
+An older installed plugin may not contain this skill. The user can give their agent `https://github.com/ischemist/grow-plugin` and ask it to follow the README's native update instructions.

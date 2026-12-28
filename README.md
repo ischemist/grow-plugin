@@ -9,16 +9,16 @@ Requires macOS, Node.js 22 or newer, a Grow account, and Claude Code or Codex wi
 In Claude Code:
 
 ```text
-/plugin marketplace add anmorgunov/grow-plugin
+/plugin marketplace add ischemist/grow-plugin
 /plugin install grow-planning@grow
 ```
 
-From a shell, the equivalent is `claude plugin marketplace add anmorgunov/grow-plugin` followed by `claude plugin install grow-planning@grow`. Restart Claude Code or run `/reload-plugins`, then ask to connect your Grow account. The skills appear as `/grow-planning:setup`, `/grow-planning:planning`, `/grow-planning:analytics`, and `/grow-planning:update`.
+From a shell, the equivalent is `claude plugin marketplace add ischemist/grow-plugin` followed by `claude plugin install grow-planning@grow`. Restart Claude Code or run `/reload-plugins`, then ask to connect your Grow account. The skills appear as `/grow-planning:setup`, `/grow-planning:planning`, `/grow-planning:analytics`, `/grow-planning:wrapped`, and `/grow-planning:update`.
 
 In Codex:
 
 ```sh
-codex plugin marketplace add anmorgunov/grow-plugin
+codex plugin marketplace add ischemist/grow-plugin
 codex plugin add grow-planning@grow
 ```
 
@@ -28,7 +28,7 @@ In Grow Settings, create a personal-agent connection, choose its permissions, an
 
 ## Update
 
-Ask “hey bro, can we update Grow?” to use the update skill. It refreshes the existing public Git marketplace and verifies the installed package while preserving your selected connection and Keychain credential. If your older plugin does not know this workflow, give your agent `https://github.com/anmorgunov/grow-plugin` and ask it to follow these instructions.
+Ask “hey bro, can we update Grow?” to use the update skill. It refreshes the existing public Git marketplace and verifies the installed package while preserving your selected connection and Keychain credential. If your older plugin does not know this workflow, give your agent `https://github.com/ischemist/grow-plugin` and ask it to follow these instructions.
 
 In Claude Code, for an existing `grow` marketplace from this repository:
 
@@ -65,8 +65,17 @@ If your agent's plugin commands are unavailable, update Claude Code or Codex fir
 - “What did I work on last week?”
 - “Help me make these task names more actionable.”
 - “Help me plan my week.”
+- “Make my Wrapped 2026.”
 
 The connection permissions determine what the agent can read or change. Task completion, cancellation, and deferral have a separate permission. Revoke access at any time in Grow Settings.
+
+## Wrapped 2026
+
+Grow shows everyone with 40 tracked hours a Wrapped at [grow.ischemist.com/wrapped/2026](https://grow.ischemist.com/wrapped/2026). The Wrapped skill makes your own copy of it, with a few more chapters that your agent writes from your task titles. If you agree, it also counts when you wrote to Claude Code and Codex on your computer. It keeps only the times, never what you wrote.
+
+Your agent reads your task titles, so they go to the model you are talking to. The result is one HTML file in `~/.local/share/grow-planning/wrapped-2026` that works offline; nothing is sent back to Grow. The connection needs both the analytics and the exercise permission, because workouts are part of the year.
+
+The two files in `plugins/grow-planning/assets` are built from Grow's own Wrapped page. Do not edit them here.
 
 ## Local development
 
