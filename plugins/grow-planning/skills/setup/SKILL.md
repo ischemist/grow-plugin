@@ -3,7 +3,7 @@ name: grow-setup
 description: Connect the Grow planning plugin to a local or production account using a scoped agent credential stored in macOS Keychain.
 ---
 
-This plugin runs on macOS with Node.js 22 or newer and network access. Its packaged CLI is `../../scripts/grow.mjs` relative to this skill directory. Resolve that path from the installed skill location; keep the absolute CLI path in composed scripts.
+This plugin runs on macOS with Node.js 22 or newer and network access, in Codex or Claude Code. Its packaged CLI is `../../scripts/grow.mjs` relative to this skill directory. Resolve that path from the installed skill location; keep the absolute CLI path in composed scripts.
 
 Have the user open Grow's agent connection settings, create a named connection, choose capabilities and expiry, and copy the one-time key. They run this themselves in an interactive terminal:
 

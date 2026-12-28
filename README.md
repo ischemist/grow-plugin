@@ -13,7 +13,7 @@ In Claude Code:
 /plugin install grow-planning@grow
 ```
 
-From a shell, the equivalent is `claude plugin marketplace add anmorgunov/grow-plugin` followed by `claude plugin install grow-planning@grow`. Restart Claude Code or run `/reload-plugins`, then ask to connect your Grow account. The skills appear as `/grow-planning:setup`, `/grow-planning:planning`, `/grow-planning:analytics`, and `/grow-planning:update`.
+From a shell, the equivalent is `claude plugin marketplace add anmorgunov/grow-plugin` followed by `claude plugin install grow-planning@grow`. Restart Claude Code or run `/reload-plugins`, then ask to connect your Grow account. The skills appear as `/grow-planning:setup`, `/grow-planning:planning`, `/grow-planning:analytics`, `/grow-planning:wrapped`, and `/grow-planning:update`.
 
 In Codex:
 
@@ -65,8 +65,17 @@ If your agent's plugin commands are unavailable, update Claude Code or Codex fir
 - “What did I work on last week?”
 - “Help me make these task names more actionable.”
 - “Help me plan my week.”
+- “Make my Wrapped 2026.”
 
 The connection permissions determine what the agent can read or change. Task completion, cancellation, and deferral have a separate permission. Revoke access at any time in Grow Settings.
+
+## Wrapped 2026
+
+Grow shows everyone with 40 tracked hours a Wrapped at [grow.ischemist.com/wrapped/2026](https://grow.ischemist.com/wrapped/2026). The Wrapped skill makes your own copy of it, with a few more chapters that your agent writes from your task titles. If you agree, it also counts when you wrote to Claude Code and Codex on your computer. It keeps only the times, never what you wrote.
+
+Your agent reads your task titles, so they go to the model you are talking to. The result is one HTML file in `~/.local/share/grow-planning/wrapped-2026` that works offline; nothing is sent back to Grow. The connection needs both the analytics and the exercise permission, because workouts are part of the year.
+
+The two files in `plugins/grow-planning/assets` are built from Grow's own Wrapped page. Do not edit them here.
 
 ## Local development
 
