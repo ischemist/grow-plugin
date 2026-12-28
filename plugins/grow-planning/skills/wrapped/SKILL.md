@@ -18,7 +18,7 @@ Tell the user, in one message, and wait for a yes:
 
 ## Make it
 
-1. `node "$WRAPPED" fetch` saves the year as `year.json` and prints how much there is. Below 40 tracked hours there is no Wrapped yet. When `fetch` fails, a year saved earlier stays; do not build from it if the user has changed accounts.
+1. `node "$WRAPPED" fetch` saves the year as `year.json` and prints how much there is. Below 40 tracked hours there is no Wrapped yet. If this account is below 40 hours, a year saved earlier is deleted, because it belongs to another account or no longer holds. After any other failure it stays; do not build from it if the user has changed accounts.
 2. If they agreed to the logs, `node "$WRAPPED" messages`. For another computer they agreed to, run the same command there and copy its `messages-<computer>.json` into the same folder under a name of its own, such as `messages-work.json`: two computers can share a host name, and the second file would replace the first. Then add `--include-messages` to every `check` and `build` below; without it, times saved earlier stay out of the page. Archived Codex sessions count too. The page gains up to three pages about agent use; one that has nothing to say is left out. The count includes any prompt that a tool typed into a session in the user's name, so say so if they run agents that start other agents.
 3. Study `year.json` with a script, not by reading it into the conversation: it can hold thousands of entries. `entries[].task` and `tasks[].project` are positions in the `tasks` and `projects` lists, `day` 0 is 1 January, and `startMinute` is the local minute of that day.
 4. Write three to six stories to `~/.local/share/grow-planning/wrapped-2026/stories.json` (format below), called `STORIES` from here on.
