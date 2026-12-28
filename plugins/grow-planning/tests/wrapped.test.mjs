@@ -171,6 +171,7 @@ void test('messages keeps the times a person wrote, and nothing else', async (t)
 
     const result = await run(['messages'])
     assert.deepEqual([result.claudeMessages, result.codexMessages], [3, 2])
+    assert.match(result.countedFor, /^2026 in \S+$/)
     const minute = (iso) => Date.parse(iso) / 60_000
     assert.deepEqual(JSON.parse(await readFile(result.saved, 'utf8')), [
         [minute('2026-03-01T10:01:00Z'), 2],
@@ -204,6 +205,11 @@ void test('check fills in the numbers of a story, or says what to change', async
             body: '42 hours in 14 sessions.',
         }
     )
+    // With privacy mode on, the built page has no stories, so neither has the preview.
+    await write('.local/share/grow-planning/wrapped-2026/year.json', { ...YEAR, privacyMode: true })
+    const privatePages = await run(['check', '--stories', stories])
+    assert.ok(privatePages.length > 0)
+    assert.doesNotMatch(JSON.stringify(privatePages), /All in|Thesis/)
     await write('stories.json', [{ ...STORY, layout: 'pie', body: '{hours:Garden}' }])
     await assert.rejects(run(['check', '--stories', stories]), /layout must be one of weeks, lanes/)
 })

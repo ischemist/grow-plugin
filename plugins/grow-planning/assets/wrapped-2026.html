@@ -8525,7 +8525,7 @@ function N(e, ...t) {
 var Ke = new Map([0, 1].map((e) => [e, new Intl.NumberFormat("en-US", {
 	minimumFractionDigits: e,
 	maximumFractionDigits: e
-})])), P = (e, t = 0) => Ke.get(t).format(e), qe = (e) => `${Math.round(e * 100)}%`, F = (e, t) => `${P(e)} ${t}${e === 1 ? "" : "s"}`;
+})])), P = (e, t = 0) => Ke.get(t).format(e), qe = (e) => `${Math.round(e * 100)}%`, F = (e, t) => `${P(e)} ${t}${Math.round(e) === 1 ? "" : "s"}`;
 function Je(e) {
 	let t = Math.round(e);
 	if (t < 1) return "under 1m";
@@ -10209,7 +10209,7 @@ function gn(e, t) {
 var _n = {
 	hours: (e) => {
 		let t = nt(e);
-		return t < 60 ? Je(t) : F(t / 60, "hour");
+		return Math.round(t) < 60 ? Je(t) : F(t / 60, "hour");
 	},
 	sessions: (e) => P(e.length),
 	days: (e) => F(new Set(e.map((e) => e.day)).size, "day"),

@@ -83,6 +83,8 @@ async function saveMessages(folder, { home, environment }) {
         saved: await savePrivately(join(folder, `messages-${computer}.json`), JSON.stringify(quarters)),
         claudeMessages: claude,
         codexMessages: codex,
+        // The page itself dates each message in the time zones Grow recorded.
+        countedFor: `2026 in ${Intl.DateTimeFormat().resolvedOptions().timeZone}`,
         quarterHours: quarters.length,
     }
 }

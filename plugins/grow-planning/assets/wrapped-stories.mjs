@@ -289,7 +289,7 @@ function A(e, ...t) {
 var be = new Map([0, 1].map((e) => [e, new Intl.NumberFormat("en-US", {
 	minimumFractionDigits: e,
 	maximumFractionDigits: e
-})])), j = (e, t = 0) => be.get(t).format(e), M = (e) => `${Math.round(e * 100)}%`, N = (e, t) => `${j(e)} ${t}${e === 1 ? "" : "s"}`;
+})])), j = (e, t = 0) => be.get(t).format(e), M = (e) => `${Math.round(e * 100)}%`, N = (e, t) => `${j(e)} ${t}${Math.round(e) === 1 ? "" : "s"}`;
 function P(e) {
 	let t = Math.round(e);
 	if (t < 1) return "under 1m";
@@ -2068,7 +2068,7 @@ function jt(e, t) {
 var Mt = {
 	hours: (e) => {
 		let t = B(e);
-		return t < 60 ? P(t) : N(t / 60, "hour");
+		return Math.round(t) < 60 ? P(t) : N(t / 60, "hour");
 	},
 	sessions: (e) => j(e.length),
 	days: (e) => N(new Set(e.map((e) => e.day)).size, "day"),
@@ -2476,9 +2476,9 @@ function en(e, t) {
 //#region tooling/wrapped/stories.ts
 var tn = (e, t) => jt(e, De(t, { namesHidden: !1 }));
 function nn(e, { stories: t, messageTimes: n }) {
-	let r = De(e, { namesHidden: !1 });
+	let r = De(e, { namesHidden: e.privacyMode });
 	return Vt(r, {
-		stories: t,
+		stories: e.privacyMode ? [] : t,
 		messageDays: $t(n, r)
 	}).map((e) => ({
 		chapter: e.chapter,
