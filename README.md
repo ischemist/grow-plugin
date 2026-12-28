@@ -9,16 +9,16 @@ Requires macOS, Node.js 22 or newer, a Grow account, and Claude Code or Codex wi
 In Claude Code:
 
 ```text
-/plugin marketplace add anmorgunov/grow-plugin
+/plugin marketplace add ischemist/grow-plugin
 /plugin install grow-planning@grow
 ```
 
-From a shell, the equivalent is `claude plugin marketplace add anmorgunov/grow-plugin` followed by `claude plugin install grow-planning@grow`. Restart Claude Code or run `/reload-plugins`, then ask to connect your Grow account. The skills appear as `/grow-planning:setup`, `/grow-planning:planning`, `/grow-planning:analytics`, `/grow-planning:wrapped`, and `/grow-planning:update`.
+From a shell, the equivalent is `claude plugin marketplace add ischemist/grow-plugin` followed by `claude plugin install grow-planning@grow`. Restart Claude Code or run `/reload-plugins`, then ask to connect your Grow account. The skills appear as `/grow-planning:setup`, `/grow-planning:planning`, `/grow-planning:analytics`, `/grow-planning:wrapped`, and `/grow-planning:update`.
 
 In Codex:
 
 ```sh
-codex plugin marketplace add anmorgunov/grow-plugin
+codex plugin marketplace add ischemist/grow-plugin
 codex plugin add grow-planning@grow
 ```
 
@@ -28,7 +28,7 @@ In Grow Settings, create a personal-agent connection, choose its permissions, an
 
 ## Update
 
-Ask “hey bro, can we update Grow?” to use the update skill. It refreshes the existing public Git marketplace and verifies the installed package while preserving your selected connection and Keychain credential. If your older plugin does not know this workflow, give your agent `https://github.com/anmorgunov/grow-plugin` and ask it to follow these instructions.
+Ask “hey bro, can we update Grow?” to use the update skill. It refreshes the existing public Git marketplace and verifies the installed package while preserving your selected connection and Keychain credential. If your older plugin does not know this workflow, give your agent `https://github.com/ischemist/grow-plugin` and ask it to follow these instructions.
 
 In Claude Code, for an existing `grow` marketplace from this repository:
 
