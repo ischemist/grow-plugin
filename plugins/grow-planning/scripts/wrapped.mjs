@@ -166,6 +166,10 @@ export async function runWrapped(
     if (command === 'messages' && isPlain) return await saveMessages(folder, services)
     if (command === 'check' && stories) {
         const { wrapped, stories: checked, messageFiles } = await readContent(folder, { stories, includesMessages })
+        if (wrapped.privacyMode)
+            throw new Error(
+                'This year was fetched in privacy mode, so the page shows no stories and none were checked. Build without --stories, or turn privacy mode off in Grow and fetch again.'
+            )
         return pageTexts(wrapped, {
             stories: checked,
             messageTimes: messageFiles.map(({ times }) => times),

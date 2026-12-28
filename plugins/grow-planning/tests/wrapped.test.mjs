@@ -207,11 +207,9 @@ void test('check fills in the numbers of a story, or says what to change', async
             body: '42 hours in 14 sessions.',
         }
     )
-    // With privacy mode on, the built page has no stories, so neither has the preview.
+    // A page built in privacy mode has no stories, so checking them says so instead of passing.
     await write('.local/share/grow-planning/wrapped-2026/year.json', { ...YEAR, privacyMode: true })
-    const privatePages = await run(['check', '--stories', stories])
-    assert.ok(privatePages.length > 0)
-    assert.doesNotMatch(JSON.stringify(privatePages), /All in|Thesis/)
+    await assert.rejects(run(['check', '--stories', stories]), /none were checked/)
     await write('.local/share/grow-planning/wrapped-2026/year.json', YEAR)
     await write('stories.json', [{ ...STORY, layout: 'pie', body: '{hours:Garden}' }])
     await assert.rejects(run(['check', '--stories', stories]), /layout must be one of weeks, lanes/)

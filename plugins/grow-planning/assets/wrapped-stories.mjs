@@ -2487,9 +2487,9 @@ function en(e, t) {
 //#region tooling/wrapped/stories.ts
 var tn = (e, t) => jt(e, De(t, { namesHidden: !1 }));
 function nn(e, { stories: t, messageTimes: n }) {
-	let r = De(e, { namesHidden: e.privacyMode });
+	let r = De(e, { namesHidden: !1 });
 	return Vt(r, {
-		stories: e.privacyMode ? [] : t,
+		stories: t,
 		messageDays: $t(n, r)
 	}).map((e) => ({
 		chapter: e.chapter,
