@@ -74,7 +74,7 @@ claude plugin update grow-planning@grow --scope SCOPE --json
 claude plugin list --json
 ```
 
-Use the scope recorded from the installed entry. Keep the marketplace name explicit: omitting `grow` refreshes every configured marketplace. Inspect the command output, not only its exit code, and stop on failure with the actual error. Verify the new entry's `version` and read `.claude-plugin/plugin.json` under its `installPath`. Confirm the enabled state is preserved; do not enable a disabled plugin. If the refreshed marketplace has no newer version, report that the installed version is unchanged.
+If the local help does not list `--json` for a command, run it without. Use the scope recorded from the installed entry. Keep the marketplace name explicit: omitting `grow` refreshes every configured marketplace. Inspect the command output, not only its exit code, and stop on failure with the actual error. Verify the new entry's `version` and read `.claude-plugin/plugin.json` under its `installPath`. Confirm the enabled state is preserved; do not enable a disabled plugin. If the refreshed marketplace has no newer version, report that the installed version is unchanged.
 
 ### Resume in Claude Code
 

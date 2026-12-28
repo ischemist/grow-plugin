@@ -2031,7 +2031,7 @@ function jt(e, t) {
 		let c = wt.find((t) => t === e.layout);
 		c || n.push(`${s}.layout must be one of ${wt.join(", ")}.`);
 		let l = n.length, u = a(e.groups, `${s}.groups`), d = n.length === l, f = a(e.facts, `${s}.facts`);
-		c && (u.length < 1 || u.length > Tt[c]) && n.push(`${s}.groups: a ${c} story takes 1 to ${Tt[c]}.`);
+		c && (u.length < 1 || u.length > Tt[c]) && n.push(`${s}.groups: a ${c} story takes 1 to ${Tt[c]}.`), !c && u.length < 1 && n.push(`${s}.groups: every story takes at least 1.`);
 		let p = [...u, ...f].map((e) => e.name);
 		for (let e of new Set(p.filter((e, t) => p.indexOf(e) !== t))) n.push(`${s} has more than one group or fact named “${e}”.`);
 		if (d) for (let [e, r] of Rt(u, t).entries()) r.entries.length === 0 && n.push(`${s}.groups[${e}] draws nothing: earlier groups hold all its entries.`);
@@ -2116,50 +2116,61 @@ function Ft(e, t, n, r) {
 	};
 }
 function It(e, t, n, r) {
-	let i = v(r) ? 14 : 32, o = (r.width - 30 - i) / 2, c = o / 7, l = (r.height - 38 - 6) / 1440, u = (e) => 38 + g(e) * l, d = [{
+	let i = v(r) ? 14 : 32, o = v(r) ? 18 : 0, c = 38 + o, l = (r.width - 30 - i) / 2, u = l / 7, d = (r.height - c - 6) / 1440, p = (e) => c + g(e) * d, m = [{
 		label: `Before ${f(n.day)}`,
 		x: 30,
 		firstWeek: 0,
 		weeks: s(n.day) + 1
 	}, {
-		label: `Since ${f(n.day)}: ${n.label}`,
-		x: 30 + o + i,
+		label: `Since ${f(n.day)}${o ? "" : `: ${n.label}`}`,
+		x: 30 + l + i,
 		firstWeek: s(n.day),
 		weeks: s(e.days - 1) - s(n.day) + 1
-	}], p = new Set(t.entries);
+	}], h = new Set(t.entries);
 	return {
 		marks: e.entries.map((e) => {
-			let t = d[e.day < n.day ? 0 : 1], i = (c - 3) / t.weeks, o = u(e.startMinute);
+			let t = m[e.day < n.day ? 0 : 1], i = (u - 3) / t.weeks, o = p(e.startMinute);
 			return {
-				x: t.x + a(e.day) * c + 1.5 + (s(e.day) - t.firstWeek) * i,
+				x: t.x + a(e.day) * u + 1.5 + (s(e.day) - t.firstWeek) * i,
 				y: o,
 				width: Math.max(i * .8, .8),
-				height: Math.max(Math.min(e.minutes * l, r.height - 6 - o), 1),
-				color: p.has(e) ? "accent" : "quiet"
+				height: Math.max(Math.min(e.minutes * d, r.height - 6 - o), 1),
+				color: h.has(e) ? "accent" : "quiet"
 			};
 		}),
-		under: [...[
-			4,
-			8,
-			12,
-			16,
-			20,
-			24
-		].flatMap((e) => [y(L(e), 0, u(e * 60)), ...d.map((t) => b(u(e * 60), t.x, t.x + o))]), ...d.flatMap((e) => [y(C(e.label, o, r, {
-			weight: 600,
-			size: 12
-		}), e.x, 8, {
-			color: "text",
-			weight: 600
-		}), ...[
-			"M",
-			"T",
-			"W",
-			"T",
-			"F",
-			"S",
-			"S"
-		].map((t, n) => y(t, e.x + (n + .5) * c, 26, { align: "center" }))])],
+		under: [
+			...o ? [y(C(n.label, r.width - 30, r, {
+				weight: 600,
+				size: 12
+			}), r.width, 8, {
+				color: "text",
+				weight: 600,
+				align: "right"
+			})] : [],
+			...[
+				4,
+				8,
+				12,
+				16,
+				20,
+				24
+			].flatMap((e) => [y(L(e), 0, p(e * 60)), ...m.map((t) => b(p(e * 60), t.x, t.x + l))]),
+			...m.flatMap((e) => [y(C(e.label, l, r, {
+				weight: 600,
+				size: 12
+			}), e.x, 8 + o, {
+				color: "text",
+				weight: 600
+			}), ...[
+				"M",
+				"T",
+				"W",
+				"T",
+				"F",
+				"S",
+				"S"
+			].map((t, n) => y(t, e.x + (n + .5) * u, 26 + o, { align: "center" }))])
+		],
 		over: []
 	};
 }

@@ -124,9 +124,11 @@ export async function readAgentMessages(folders = agentLogFolders()) {
     const codex = []
     for (const folder of [folders.codex, folders.archivedCodex])
         for await (const { at } of messageTimes(folder, isCodexMessage, isCodexSubagent)) codex.push(at)
+    const quarters = byQuarter([...claude, ...codex])
     return {
         claude: countIn2026(claude),
         codex: countIn2026(codex),
-        quarters: byQuarter([...claude, ...codex]),
+        quarterHours: countIn2026(quarters.map(([minute]) => minute * 60_000)),
+        quarters,
     }
 }

@@ -77,7 +77,7 @@ async function fetchYear(folder, { home, loadCredential, request }) {
 }
 
 async function saveMessages(folder, { home, environment }) {
-    const { claude, codex, quarters } = await readAgentMessages(agentLogFolders(home, environment))
+    const { claude, codex, quarterHours, quarters } = await readAgentMessages(agentLogFolders(home, environment))
     const computer = hostname().replace(/[^A-Za-z0-9-]+/g, '-')
     return {
         saved: await savePrivately(join(folder, `messages-${computer}.json`), JSON.stringify(quarters)),
@@ -85,7 +85,7 @@ async function saveMessages(folder, { home, environment }) {
         codexMessages: codex,
         // The page itself dates each message in the time zones Grow recorded.
         countedFor: `2026 in ${Intl.DateTimeFormat().resolvedOptions().timeZone}`,
-        quarterHours: quarters.length,
+        quarterHours,
     }
 }
 
@@ -106,7 +106,7 @@ async function readMessageTimes(folder) {
         files.map(async (name) => {
             const times = await readJson(join(folder, name), `There is no ${name}.`)
             if (!isMessageTimes(times)) throw new Error(`${name} must be a list of [minute, messages] pairs.`)
-            return times
+            return { name, times }
         })
     )
 }
@@ -116,12 +116,18 @@ async function readContent(folder, { stories, includesMessages }) {
     return {
         wrapped,
         stories: await checkedStories(stories, wrapped),
-        messageTimes: includesMessages ? await readMessageTimes(folder) : [],
+        messageFiles: includesMessages ? await readMessageTimes(folder) : [],
     }
 }
 
 async function buildPage(folder, additions) {
-    const content = await readContent(folder, additions)
+    const { wrapped, stories, messageFiles } = await readContent(folder, additions)
+    const content = {
+        wrapped,
+        // Privacy mode hides stories, so their words stay out of the file too.
+        stories: wrapped.privacyMode ? [] : stories,
+        messageTimes: messageFiles.map(({ times }) => times),
+    }
     const page = await readFile(new URL(PAGE_FILE, assets), 'utf8')
     // Escaping every `<` keeps a task title from closing the script element it is stored in.
     const json = JSON.stringify(content).replaceAll('<', String.raw`\u003c`)
@@ -131,7 +137,7 @@ async function buildPage(folder, additions) {
             page.replace('__WRAPPED_CONTENT__', () => json)
         ),
         stories: content.stories.length,
-        computersWithMessages: content.messageTimes.filter((times) => times.length > 0).length,
+        messageFiles: messageFiles.map(({ name }) => name),
     }
 }
 
@@ -159,8 +165,11 @@ export async function runWrapped(
         })
     if (command === 'messages' && isPlain) return await saveMessages(folder, services)
     if (command === 'check' && stories) {
-        const { wrapped, stories: checked, messageTimes } = await readContent(folder, { stories, includesMessages })
-        return pageTexts(wrapped, { stories: checked, messageTimes })
+        const { wrapped, stories: checked, messageFiles } = await readContent(folder, { stories, includesMessages })
+        return pageTexts(wrapped, {
+            stories: checked,
+            messageTimes: messageFiles.map(({ times }) => times),
+        })
     }
     if (command === 'build') return await buildPage(folder, { stories, includesMessages })
     throw new Error(usage)

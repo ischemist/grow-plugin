@@ -171,6 +171,8 @@ void test('messages keeps the times a person wrote, and nothing else', async (t)
 
     const result = await run(['messages'])
     assert.deepEqual([result.claudeMessages, result.codexMessages], [3, 2])
+    // Two quarter hours of March; the one of 2027 is saved but not counted.
+    assert.equal(result.quarterHours, 2)
     assert.match(result.countedFor, /^2026 in \S+$/)
     const minute = (iso) => Date.parse(iso) / 60_000
     assert.deepEqual(JSON.parse(await readFile(result.saved, 'utf8')), [
@@ -220,10 +222,10 @@ void test('build makes one page in which a title stays text', async (t) => {
     await write('.local/share/grow-planning/wrapped-2026/messages-desk.json', [[29_000_000, 2]])
     await write('.local/share/grow-planning/wrapped-2026/messages-idle.json', [])
     const stories = await write('stories.json', [STORY])
-    assert.equal((await run(['build', '--stories', stories])).computersWithMessages, 0)
+    assert.equal((await run(['build', '--stories', stories])).messageFiles.length, 0)
     const result = await run(['build', '--stories', stories, '--include-messages'])
     assert.equal(result.saved, join(folder, 'wrapped-2026.html'))
-    assert.equal(result.computersWithMessages, 1)
+    assert.deepEqual(result.messageFiles, ['messages-desk.json', 'messages-idle.json'])
     const html = await readFile(result.saved, 'utf8')
     const [, json] = html.match(/<script type="application\/json" id="wrapped-content">(.*?)<\/script>/s)
     const content = JSON.parse(json)
@@ -231,6 +233,10 @@ void test('build makes one page in which a title stays text', async (t) => {
     assert.equal(content.stories[0].title, 'All in')
     assert.deepEqual(content.messageTimes, [[[29_000_000, 2]], []])
     assert.doesNotMatch(html, /<script>alert/)
+    // A page built in privacy mode does not carry the words of its stories.
+    await write('.local/share/grow-planning/wrapped-2026/year.json', { ...YEAR, privacyMode: true })
+    assert.equal((await run(['build', '--stories', stories])).stories, 0)
+    assert.doesNotMatch(await readFile(result.saved, 'utf8'), /The thesis took January/)
     // Its own policy refuses every request.
     assert.match(html, /default-src 'none'/)
 
